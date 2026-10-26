@@ -1,0 +1,519 @@
+I want to refine my project idea and UI design significantly. Please read these instructions carefully and use them to update the project you are already working on.
+
+# 1. THE VISION
+
+My project is called **PawPal — Your Pet's Little World**.
+
+It is a comprehensive pet-care mobile application that helps pet owners manage their pets' daily routines, health records, vaccinations, appointments, medications, and activities. It also helps users discover nearby veterinary clinics and pet shops, browse pet-care products, and access a lost-and-found community.
+
+However, I want the application to stand out primarily through its **visual design, user experience, and comprehensive features**.
+
+I have attached a design reference showing a colourful pet application with:
+
+* A cute, visually engaging home dashboard.
+* Cards for quick actions and pet profiles.
+* Colourful gradients and rounded components.
+* Attractive animal illustrations and pet images.
+* A detailed pet profile with health and activity information.
+* A live-walk tracking screen.
+* A modern bottom navigation bar.
+* A friendly, playful, polished mobile-app aesthetic.
+
+**Use the attached image as the primary visual inspiration for PawPal.** Do not copy it exactly, reproduce its branding, or use its unrelated features without considering my project requirements. Instead, create an original design that captures the same visual quality, personality, layout inspiration, and overall feeling.
+
+I want my app to look like a professionally designed pet-care application that someone would genuinely want to use, not a generic university project or a basic collection of Flutter forms.
+
+# 2. VISUAL DESIGN AND COLOUR PALETTE
+
+Use a cute, modern, pastel-inspired design with vibrant accents, similar to the reference image.
+
+My preferred palette is:
+
+* Soft lavender: #DCD5F2
+* Light purple: #A98AF5
+* Deep purple: #8060E8
+* Blush pink: #F4C7D9
+* Coral pink: #F07891
+* Warm peach: #FFB36B
+* Soft butter yellow: #F6E7A8
+* Sage green: #A8C3A0
+* Cream background: #FFF9F0
+* White: #FFFFFF
+* Warm brown text: #6B5147
+* Dark text: #29252F
+
+You may use subtle gradients, especially combinations of purple, pink, peach, and orange, for prominent cards and primary action buttons.
+
+Design guidelines:
+
+* Use rounded cards, soft shadows, comfortable spacing, and clean layouts.
+* Use cute dog, cat, rabbit, and other pet illustrations or high-quality pet images where appropriate.
+* Use paw-print details and small animal-themed decorative elements sparingly.
+* Give important cards different accent colours according to their purpose.
+* Make the interface visually rich without making it cluttered.
+* Use consistent typography, iconography, spacing, card styles, and button styles.
+* Make every screen feel like part of the same application.
+* Keep text readable and maintain sufficient contrast.
+* Avoid excessive gradients, excessive emojis, childish typography, and unnecessary decorations.
+* Do not use a plain white background with generic grey cards throughout the application.
+* Do not create a generic admin dashboard.
+* Do not make every screen look identical.
+
+The final result should be adorable, polished, friendly, colourful, and modern while remaining practical and easy to navigate.
+
+# 3. HOME DASHBOARD — THE MOST IMPORTANT SCREEN
+
+The home screen should be visually inspired by the first phone in my reference image.
+
+It should include:
+
+**A. Personalised greeting**
+
+* A friendly greeting such as "Good morning, [Owner Name]!"
+* A short subtitle such as "Ready for a paw-some day?"
+* A small profile picture or avatar.
+* A notification icon or quick-access button.
+
+**B. Search**
+
+* A search bar that can eventually help users find pets, services, products, or other relevant content.
+
+**C. Pet wellness status card**
+
+* A colourful card summarising the pet's current care status.
+* Example: "Milo is doing great!"
+* Display the next important care task or a warning if something is overdue.
+* Use sample data for the prototype.
+
+**D. Quick Actions**
+
+Create visually distinctive, colourful cards for actions such as:
+
+* Feed Your Pet.
+* Medication Reminder.
+* Health Check.
+* Walk Your Pet.
+* Book a Vet Appointment.
+* Find Nearby Services.
+
+Each card should have a suitable icon or animal-related illustration, a short description, and a clear navigation action.
+
+**E. My Pets**
+
+* Display the user's pets as attractive visual cards.
+* Each card should show the pet's picture, name, species or breed, and a small relevant status indicator.
+* Include an option to add another pet.
+* Use different sample pets and avoid repeating the same pet with different pictures.
+
+**F. Upcoming Care**
+
+* Show upcoming vaccinations, veterinary appointments, medications, feeding times, and other scheduled activities.
+* Display the date and time clearly.
+* Make overdue tasks visually distinguishable from upcoming ones.
+
+**G. Nearby Services**
+
+* Display a small selection of nearby veterinary clinics or pet shops using sample data.
+* Include a "View All" action that opens the Explore section.
+
+**H. Bottom Navigation**
+Use a modern bottom navigation bar with five main destinations:
+
+1. Home
+2. My Pets
+3. Care
+4. Explore
+5. Profile
+
+Make the selected destination visually distinct, using a purple or pink accent and a polished icon treatment.
+
+You may adapt the precise layout to fit mobile screens, but keep the home screen organised, visually engaging, and easy to scan.
+
+# 4. PET PROFILES
+
+Pet profiles are a central feature of PawPal.
+
+When a user opens a pet, show a dedicated, visually attractive profile inspired by the second phone in my reference image.
+
+Include:
+
+* A large pet image or illustration.
+* Pet name.
+* Species and breed.
+* Age and date of birth.
+* Sex.
+* Current weight.
+* Colour and other identifying details.
+* Microchip information, if applicable.
+* Health status.
+* Allergies.
+* Current medications.
+* Vaccination status.
+* Upcoming veterinary appointments.
+* Recent health records.
+* Daily care and activity information.
+
+Use small information cards, colourful status indicators, and clear section headings.
+
+Include actions to:
+
+* Edit pet information.
+* View health records.
+* View vaccinations.
+* View medications.
+* View appointments.
+* Add a health record.
+* Schedule a care reminder.
+
+Provide a separate Add/Edit Pet form with appropriate validation.
+
+Do not put every detail on one screen. Use clear sections and secondary screens where necessary.
+
+# 5. COMPREHENSIVE PET HEALTH MANAGEMENT
+
+Create a dedicated health-management experience that allows users to maintain organised records for each pet.
+
+Include the following features:
+
+**Vaccination Management**
+
+* Record a vaccine.
+* Vaccine name and date administered.
+* Next vaccination due date.
+* Veterinary clinic or veterinarian.
+* Notes.
+* Upcoming and overdue vaccination indicators.
+* A way to schedule a vaccination appointment.
+
+**Veterinary Visit History**
+
+* Record a veterinary visit.
+* Appointment date and time.
+* Clinic name.
+* Visit reason.
+* Diagnosis or treatment notes.
+* Prescribed medication.
+* Follow-up date.
+* Previous visit history.
+
+**Medication Management**
+
+* Medication name.
+* Dosage.
+* Frequency.
+* Start and end dates.
+* Next scheduled dose.
+* Instructions.
+* Active and completed medication status.
+
+**Allergies and Health Notes**
+
+* Known allergies.
+* Existing conditions or relevant health notes.
+* Important care instructions.
+
+**Weight and Activity**
+
+* Current weight.
+* Previous weight records.
+* Basic activity information.
+* A simple visual history or progress indicator where appropriate.
+
+Use attractive timelines, status badges, cards, and clear visual distinctions between healthy, upcoming, completed, and overdue items.
+
+Do not imply that the app diagnoses diseases or replaces veterinary advice.
+
+# 6. CARE ROUTINES, REMINDERS, AND APPOINTMENTS
+
+Create a dedicated Care section where users can manage all their pets' routines.
+
+Support these care categories:
+
+* Feeding.
+* Medication.
+* Vaccinations.
+* Veterinary appointments.
+* Grooming.
+* Flea and tick prevention.
+* Dental care.
+* Exercise and walks.
+* General care.
+
+Every reminder should support appropriate fields, including:
+
+* Pet.
+* Task title.
+* Care category.
+* Date.
+* Time.
+* Recurrence, if applicable.
+* Notes or instructions.
+* Completion status.
+
+The interface should distinguish:
+
+* Today's tasks.
+* Upcoming tasks.
+* Completed tasks.
+* Overdue tasks.
+
+Allow users to add, edit, complete, and delete reminders.
+
+Appointments should have a dedicated form with a date and time picker, appointment type, pet selection, clinic selection or manual clinic entry, and optional notes.
+
+For Phase 1, demonstrate reminders and appointment management through local sample data and in-app interactions. Actual scheduled notifications are not necessary unless explicitly required for this phase.
+
+Do not display a countdown that looks like a real notification system if the implementation is only a static mock-up.
+
+# 7. EXPLORE — NEARBY VETS, PET SHOPS, AND SERVICES
+
+Create a dedicated Explore section for discovering pet-related services.
+
+Include these categories:
+
+* Veterinary clinics.
+* Emergency veterinary hospitals.
+* Pet shops.
+* Pet food stores.
+* Grooming salons.
+* Pet boarding and daycare.
+* Pet training services.
+* Animal shelters and adoption centres.
+
+Provide:
+
+* Category filters.
+* Search.
+* Attractive service cards.
+* Service name.
+* Category.
+* Address.
+* Opening hours.
+* Contact information.
+* Available services.
+* A distance label when supported by the data.
+
+Create a separate Service Details screen with more information about each listing.
+
+For the Phase 1 prototype, use clearly identified sample listings. Do not claim that sample businesses are real, currently open, or actually nearby, and do not fabricate live distances.
+
+Include a map-style screen or map placeholder to establish the intended design and layout.
+
+A real Google Maps or Google Places integration can be planned for Phase 2 if required by the course rubric. Do not pretend that a placeholder map is a working map.
+
+# 8. PET SHOPPING AND ESSENTIALS
+
+Include a pet-shopping experience as part of Explore or a secondary destination.
+
+Product categories can include:
+
+* Pet food.
+* Treats.
+* Toys.
+* Beds.
+* Collars and leashes.
+* Grooming products.
+* Feeding accessories.
+* Hygiene products.
+
+Create attractive product cards showing:
+
+* Product image or placeholder.
+* Product name.
+* Category.
+* Sample price.
+* Short description.
+
+Include a simple pet essentials checklist, such as food, water bowls, leash, carrier, grooming supplies, and hygiene products.
+
+This is a browsing and organisation feature, not a full e-commerce platform. Do not implement payments, checkout, or real purchasing functionality in Phase 1.
+
+Clearly identify product prices as sample data.
+
+# 9. LOST AND FOUND PET COMMUNITY
+
+Create a lost-and-found section where users can browse reports and create a report for a missing or found pet.
+
+Each report should support:
+
+* Pet image.
+* Pet name, if known.
+* Species and breed, if known.
+* Lost or found status.
+* Last-seen location.
+* Date last seen or found.
+* Description.
+* Contact information.
+* Report date.
+
+Provide:
+
+* A Lost Pets feed.
+* A Found Pets feed or filter.
+* Search and filtering.
+* A Post Lost/Found Report form.
+* A detailed report view.
+
+Use sample data for Phase 1. Make it clear that the feed is a prototype and is not connected to a real community.
+
+# 10. PROFILE AND SETTINGS
+
+Create a polished Profile screen that includes:
+
+* Owner information.
+* List or overview of their pets.
+* Reminder preferences.
+* Preferred location.
+* Weight-unit preferences.
+* Privacy settings.
+* General application settings.
+* About PawPal.
+
+Do not add unnecessary settings that have no meaningful function.
+
+# 11. REQUIRED SCREEN PLAN
+
+Please retain the screens from my original project idea and expand the application where needed.
+
+The core screens are:
+
+1. Home Dashboard.
+2. My Pets.
+3. Pet Profile.
+4. Add/Edit Pet.
+5. Health Centre.
+6. Vaccination Schedule.
+7. Veterinary Visit History.
+8. Medication Management.
+9. Care Reminders.
+10. Add/Edit Reminder.
+11. Appointments.
+12. Add/Edit Appointment.
+13. Explore Services.
+14. Nearby Vets and Pet Shops.
+15. Service Details.
+16. Map View.
+17. Pet Shopping.
+18. Pet Essentials Checklist.
+19. Lost and Found Feed.
+20. Post Lost/Found Report.
+21. Lost/Found Report Details.
+22. Profile and Settings.
+
+These are the proposed screens, not a requirement to build 22 complicated screens immediately.
+
+Review the course rubric and the actual Phase 1 deliverables first. Prioritise the most important screens and reuse sensible components. If some features can be represented as tabs or sections within a screen, do that where it improves usability.
+
+However, do not silently remove major features from the project. Tell me which screens will be fully implemented in Phase 1 and which will be represented by simpler prototypes or reserved for Phase 2.
+
+Ensure the implementation satisfies the rubric's minimum screen requirements, including the rule that sign-in and registration screens do not count toward the required screen total.
+
+# 12. TECHNICAL REQUIREMENTS AND SCOPE
+
+This is a university Mobile Development project, so the application must be feasible to implement, understand, demonstrate, and explain.
+
+IMPORTANT: The original project concept mentioned React Native and Expo, but my course rubric specifies Flutter for the initial UI implementation. Follow the rubric and use **Flutter with Dart**, unless I explicitly tell you that my lecturer has approved another framework.
+
+Use:
+
+* Flutter.
+* Material 3.
+* A clean, modular project structure.
+* A simple MVVM-inspired architecture suitable for this project's size.
+* Reusable widgets and consistent design tokens.
+* Named navigation routes or another simple, maintainable navigation approach.
+* Local sample data for Phase 1.
+* Appropriate form validation.
+* Meaningful interactions and screen navigation.
+
+Do not overengineer the architecture or introduce unnecessary packages.
+
+For Phase 1:
+
+* Prioritise the UI, navigation, report, diagrams, and required prototype interactions.
+* Use realistic sample data.
+* Make buttons and forms functional where feasible.
+* Allow adding and editing local sample records where appropriate.
+* Do not require a real backend.
+* Do not implement Firebase authentication or cloud synchronisation unless required by the Phase 1 rubric.
+* Do not claim that Google Maps, GPS, push notifications, or device hardware features work unless they have actually been implemented.
+* Do not implement real payments.
+* Avoid spending time on features that belong to Phase 2.
+
+The app should still be structured so that real data storage, Google Maps, device-specific features, and scheduled notifications can be added later.
+
+# 13. UNIVERSITY REPORT AND DIAGRAMS
+
+Keep the original assignment rubric as the authority for the academic deliverables.
+
+Update the project documentation to reflect the final PawPal design and scope.
+
+Include:
+
+* At least five functional requirements, excluding login and registration.
+* Relevant non-functional requirements.
+* A use-case diagram with at least one primary actor and the required use cases.
+* Appropriate include/extend relationships where justified.
+* An activity diagram for an important workflow, such as scheduling a vaccination or creating a care reminder.
+* A preliminary data model showing relationships between owners, pets, health records, reminders, appointments, services, products, and lost/found reports, as appropriate to the selected Phase 1 scope.
+* A clear explanation and justification of the selected architecture/design pattern.
+* A data-storage plan.
+* A description of the implemented screens.
+* Team contribution information if required by the rubric.
+
+Ensure the diagrams match the features that are actually described and implemented. Do not include features in the diagrams that the project does not support without clearly marking them as future work.
+
+# 14. IMPLEMENTATION QUALITY
+
+I want a visually impressive and cohesive application, not merely a report describing a good design.
+
+Prioritise:
+
+1. A beautiful, complete Home Dashboard.
+2. Attractive Pet Profiles.
+3. A functional Care and Reminders section.
+4. Health records and vaccination scheduling.
+5. Explore screens for vets, pet shops, and other services.
+6. Lost-and-found functionality.
+7. Consistent navigation and reusable components.
+
+Use realistic pet-related sample content. Include a variety of animals, names, breeds, dates, and service listings.
+
+Use local assets or suitable available illustrations where practical. If external image URLs are used, handle unavailable images gracefully. Do not rely on network images for every part of the UI.
+
+Make the UI responsive to typical mobile-screen sizes. Avoid overflow, clipped text, tiny touch targets, and awkward spacing.
+
+The application should launch and run successfully. Check for compilation errors, missing assets, broken imports, and navigation issues before considering the implementation complete.
+
+# 15. HOW I WANT YOU TO PROCEED
+
+Please do not immediately generate a massive amount of code before finalising the plan.
+
+Work in the following order:
+
+**Step 1 — Finalise the scope**
+Summarise the final features, the proposed screen list, the navigation structure, the colour palette, and the Phase 1 versus Phase 2 boundary.
+
+Identify any conflict with the course rubric before proceeding.
+
+**Step 2 — Establish the design system**
+Define the reusable colours, typography, buttons, cards, icons, navigation, spacing, and component styles.
+
+**Step 3 — Implement the UI**
+Build the application in manageable stages, starting with the Home Dashboard, Pet Profiles, Care, Health, and Explore.
+
+**Step 4 — Implement navigation and prototype interactions**
+Make the screens connected and the main buttons functional. Use local sample data where appropriate.
+
+**Step 5 — Update the academic documentation**
+Ensure the requirements, diagrams, architecture, and data model match the actual implementation.
+
+**Step 6 — Verify the project**
+Check that it compiles, the required screens exist, navigation works, forms validate appropriately, and the project can be run using clear instructions.
+
+**Step 7 — Explain the result**
+Give me a concise summary of the implemented features, files created or modified, how to run the app, what is still incomplete, and what should be developed during Phase 2.
+
+Do not silently replace my chosen design direction with a simpler or unrelated style. If a feature is too ambitious for Phase 1, preserve the intended design and explain the simplest feasible prototype implementation.
+
+My final goal is for **PawPal to feel like a polished, colourful, adorable pet-care app inspired by my reference image, while remaining a realistic university project that I can understand, demonstrate, and defend.**

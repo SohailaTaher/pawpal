@@ -1,0 +1,4 @@
+i want in this phase in the implementaion or in the ui design just the main 9 screens as required and we will continue the rest in phase 2 but for now i just want the main 9
+
+--- answer to the follow-up question "Which 9 screens (3 per member) should stay in Phase 1?" ---
+Original proposal set: My Pets, Pet Profile, Add / Edit Pet · Vaccination Schedule, Vet Visit Log, Feeding & Medication Reminders · Nearby Vets (map view), Vet Details, Lost Pets Feed

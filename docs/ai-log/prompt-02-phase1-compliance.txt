@@ -1,0 +1,20 @@
+Before proceeding, I need you to verify that the PawPal project satisfies EVERY requirement for Phase 1 of my Mobile Development assignment.
+Treat my lecturer's original requirements document as the authority. Do not confuse Phase 1 deliverables with the complete Phase 2 implementation.
+Please explicitly complete the following:
+
+1. Functional requirements: Document at least five meaningful functional requirements, excluding login and registration. Make them specific, testable, and relevant to PawPal.
+2. Use-case diagram: Generate the actual diagram with the required primary actor and at least five relevant use cases, excluding login and registration. Use correct UML notation and include relationships such as <> and <> only where appropriate.
+3. Activity diagram: Generate an actual, complete activity diagram representing an important PawPal workflow. Include a start node, activities, logical transitions, and an end node. Ensure the diagram agrees with the functional requirements and use-case diagram.
+4. Flutter UI implementation: Implement at least nine distinct screens in Flutter, satisfying the requirement of three screens per student. Sign-in and registration screens do not count. Make sure the screens are genuinely implemented, connected where appropriate, and consistent with my reference image and selected visual style.
+5. Architecture/design pattern: Select a suitable pattern, such as MVVM. Explain why it suits PawPal and show how it is reflected in the actual project structure. Do not merely name a pattern without implementing it.
+6. Data-storage plan: Explain what data PawPal needs to store, propose an appropriate storage solution, and provide a preliminary data model or diagram showing the relevant entities and relationships. Clearly distinguish the Phase 1 design from the persistent storage implementation required in Phase 2.
+7. Phase 1 report: Produce the required typed report using the structure and word limits specified in my course document, if provided. Include the system description, requirements, diagrams, architecture/design-pattern justification, data-storage plan, UI implementation, and any other required sections. Include a team contribution table on the first page, as required.
+8. Phase boundaries: Identify which features are implemented in Phase 1 and which are planned for Phase 2. Do not falsely claim that sample data represents persistent storage or that placeholder maps, reminders, or API screens are fully functional integrations.
+9. AI Engineering Log: Help me maintain a record of significant AI-assisted coding interactions as development progresses, including the actual prompts, generated code, my critical analysis and modifications, verification, and reasons for using AI. Follow the assignment's restrictions on generic prompts and AI-generated code.
+10. Final verification: Before declaring Phase 1 complete, compare the actual project and report against every applicable Phase 1 requirement in a checklist. Identify anything missing rather than marking incomplete work as complete.
+
+First, show me a Phase 1 compliance checklist and the proposed implementation plan. Then proceed with the work in manageable stages.
+Continue using Flutter and the cute, colourful PawPal design inspired by my attached reference image. Preserve the project's core features, but prioritise the assessed requirements before adding optional screens or features.
+
+--- follow-up message (same session) ---
+we will use react native (nativewind) and vs code and expo go and these stuff
