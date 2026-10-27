@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { toISODate } from '@/model/entities/dates';
@@ -5,7 +6,7 @@ import type { Species } from '@/model/entities/types';
 import { usePetFormViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
 import { ChipSelect, ColourPicker, DateField, FormSection, SwitchRow, TextField } from '@/views/components/forms';
-import { PetAvatar, PetIllustration } from '@/views/components/PetIllustration';
+import { PetAvatar } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button } from '@/views/components/ui';
@@ -37,7 +38,14 @@ export default function PetFormScreen({ id }: { id?: string }) {
             <PetAvatar species={v.species} fur={v.furHex} size={130} radius={36} photo={petPhotos[id]} />
           </View>
         ) : (
-          <PetIllustration species={v.species} fur={v.furHex} size={130} />
+          <View
+            accessibilityLabel="Add photo"
+            className="my-2 h-[120px] w-[120px] items-center justify-center rounded-3xl border-2 border-dashed bg-white/60"
+            style={{ borderColor: colors.grape }}
+          >
+            <Ionicons name="camera-outline" size={32} color={colors.grapeDark} />
+            <AppText variant="label" className="mt-1" style={{ color: colors.grapeDark }}>Add photo</AppText>
+          </View>
         )}
         <AppText variant="h2">{v.name || 'Your pet'}</AppText>
       </View>
