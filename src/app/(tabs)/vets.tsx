@@ -1,6 +1,7 @@
-// Placeholder until Member 2 (care & community) adds this screen.
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import NearbyVetsScreen from '@/views/screens/member2-care-community/NearbyVetsScreen';
 
 export default function NearbyVetsRoute() {
-  return <EmptyScreen title="Nearby Vets" />;
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  return <NearbyVetsScreen focusId={id} />;
 }

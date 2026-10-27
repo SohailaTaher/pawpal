@@ -1,0 +1,87 @@
+import { router } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import type { ReportType, Species } from '@/model/entities/types';
+import { usePostReportViewModel } from '@/viewmodels/communityViewModels';
+import { AppText } from '@/views/components/AppText';
+import { ChipSelect, ColourPicker, DateField, FormSection, TextField } from '@/views/components/forms';
+import { PetIllustration } from '@/views/components/PetIllustration';
+import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { Button } from '@/views/components/ui';
+import { furPalette, speciesMeta } from '@/views/theme/meta';
+import { colors, shadow } from '@/views/theme/tokens';
+
+const SPECIES = (Object.keys(speciesMeta) as Species[]).map((s) => ({ value: s, label: speciesMeta[s].label }));
+const TYPES: { value: ReportType; label: string }[] = [
+  { value: 'lost', label: 'I lost my pet' },
+  { value: 'found', label: 'I found a pet' },
+];
+
+export default function PostReportScreen() {
+  const vm = usePostReportViewModel();
+  const v = vm.values;
+  const e = vm.errors;
+  const lost = v.type === 'lost';
+
+  const onPost = () => {
+    if (vm.post()) router.back();
+  };
+
+  return (
+    <Screen
+      header={<ScreenHeader title="Report a pet" />}
+      footer={<Button title="Post report" icon="megaphone" onPress={onPost} />}
+    >
+      <View className="flex-row rounded-2xl bg-lavender-light p-1">
+        {TYPES.map((t) => {
+          const selected = v.type === t.value;
+          return (
+            <Pressable
+              key={t.value}
+              onPress={() => vm.set('type', t.value)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              className={`h-11 flex-1 items-center justify-center rounded-xl ${selected ? 'bg-white' : ''}`}
+              style={selected ? shadow.soft : undefined}
+            >
+              <AppText variant="label" style={{ color: selected ? colors.grapeDark : colors.cocoa }}>{t.label}</AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View className={`mt-4 items-center rounded-card py-3 ${lost ? 'bg-blush-light' : 'bg-sage-light'}`}>
+        <PetIllustration species={v.species} fur={v.furHex} size={120} />
+        <AppText variant="h2">{v.petName.trim() || (lost ? 'Your pet' : 'Found pet')}</AppText>
+      </View>
+
+      {vm.hasErrors ? (
+        <View className="mt-3 rounded-2xl bg-blush-light p-3">
+          <AppText variant="label" style={{ color: colors.coralDark }}>
+            Please fix the highlighted fields.
+          </AppText>
+        </View>
+      ) : null}
+
+      <View className="mt-4">
+        <FormSection title="The pet">
+          <TextField label="Pet's name" required={lost} value={v.petName} onChangeText={(t) => vm.set('petName', t)} error={e.petName} placeholder={lost ? 'e.g. Max' : 'Leave empty if unknown'} maxLength={20} icon="paw" />
+          <ChipSelect label="Species" required options={SPECIES} value={v.species} onChange={(s) => vm.set('species', s)} />
+          <TextField label="Breed" value={v.breed} onChangeText={(t) => vm.set('breed', t)} error={e.breed} placeholder="Optional, e.g. Beagle" />
+          <ColourPicker colours={furPalette} value={v.furHex} onChange={(c) => vm.set('furHex', c)} />
+          <TextField label="Colour / markings" required value={v.colour} onChangeText={(t) => vm.set('colour', t)} error={e.colour} placeholder="e.g. Brown with a white chest" />
+          <TextField label="Description" required value={v.description} onChangeText={(t) => vm.set('description', t)} error={e.description} placeholder="Collar, behaviour, anything that helps people recognise the pet" multiline maxLength={300} />
+        </FormSection>
+
+        <FormSection title={lost ? 'Last seen' : 'Where you found it'}>
+          <TextField label="Place" required value={v.lastSeenArea} onChangeText={(t) => vm.set('lastSeenArea', t)} error={e.lastSeenArea} placeholder="Street, landmark or area" icon="location-outline" />
+          <DateField label="Date" required value={v.seenDate} onChange={(d) => vm.set('seenDate', d)} error={e.seenDate} max={vm.today} />
+        </FormSection>
+
+        <FormSection title="Contact">
+          <TextField label="Contact name" required value={v.contactName} onChangeText={(t) => vm.set('contactName', t)} error={e.contactName} icon="person-outline" />
+          <TextField label="Phone" required value={v.contactPhone} onChangeText={(t) => vm.set('contactPhone', t)} error={e.contactPhone} placeholder="+20 100 000 0000" keyboardType="phone-pad" icon="call-outline" />
+        </FormSection>
+      </View>
+    </Screen>
+  );
+}
