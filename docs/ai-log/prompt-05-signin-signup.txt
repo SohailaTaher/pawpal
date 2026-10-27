@@ -1,1 +1,0 @@
-i think we should include the signin/up but we shouldn't count it from the main 9 screens

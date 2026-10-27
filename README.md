@@ -37,4 +37,3 @@ src/
 
 - `main` holds the shared base.
 - Each member works on their own branch and opens a pull request; the other member reviews and merges it.
-- AI use is recorded in `AI_ENGINEERING_LOG.md`.

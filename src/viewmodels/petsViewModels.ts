@@ -35,7 +35,7 @@ export function usePetsViewModel() {
     const ranked = all.map((p) => ({ pet: p, ...petStatus(db, p.id, now) }));
     const featured = [...ranked].sort((a, b) => b.overdue - a.overdue || b.soon - a.soon)[0];
     const overdueTotal = ranked.reduce((n, p) => n + p.overdue, 0);
-    return { pets, total: all.length, speciesPresent, filter, setFilter, query, setQuery, greeting, firstName: db.owner.name.split(' ')[0], featured, overdueTotal };
+    return { pets, total: all.length, speciesPresent, filter, setFilter, query, setQuery, greeting, firstName: db.owner.name, featured, overdueTotal };
   }, [db, filter, query]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
