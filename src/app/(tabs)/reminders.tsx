@@ -1,6 +1,8 @@
-// Placeholder until Member 2 (care & community) adds this screen.
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import type { CareTab } from '@/viewmodels/careViewModels';
+import RemindersScreen from '@/views/screens/member2-care-community/RemindersScreen';
 
 export default function RemindersRoute() {
-  return <EmptyScreen title="Reminders" />;
+  const { tab } = useLocalSearchParams<{ tab?: CareTab }>();
+  return <RemindersScreen initialTab={tab} />;
 }

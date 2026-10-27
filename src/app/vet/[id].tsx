@@ -1,6 +1,7 @@
-// Placeholder until Member 2 (care & community) adds this screen.
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import VetDetailsScreen from '@/views/screens/member2-care-community/VetDetailsScreen';
 
 export default function VetDetailsRoute() {
-  return <EmptyScreen title="Vet Details" />;
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <VetDetailsScreen id={id} />;
 }
