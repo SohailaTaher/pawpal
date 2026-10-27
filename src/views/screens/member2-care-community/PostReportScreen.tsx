@@ -1,10 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import type { ReportType, Species } from '@/model/entities/types';
 import { usePostReportViewModel } from '@/viewmodels/communityViewModels';
 import { AppText } from '@/views/components/AppText';
 import { ChipSelect, ColourPicker, DateField, FormSection, TextField } from '@/views/components/forms';
-import { PetIllustration } from '@/views/components/PetIllustration';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button } from '@/views/components/ui';
 import { furPalette, speciesMeta } from '@/views/theme/meta';
@@ -50,7 +50,14 @@ export default function PostReportScreen() {
       </View>
 
       <View className={`mt-4 items-center rounded-card py-3 ${lost ? 'bg-blush-light' : 'bg-sage-light'}`}>
-        <PetIllustration species={v.species} fur={v.furHex} size={120} />
+        <View
+          accessibilityLabel="Add photo"
+          className="my-2 h-[120px] w-[120px] items-center justify-center rounded-3xl border-2 border-dashed bg-white/60"
+          style={{ borderColor: lost ? colors.coral : colors.sage }}
+        >
+          <Ionicons name="camera-outline" size={32} color={lost ? colors.coralDark : colors.sageDark} />
+          <AppText variant="label" className="mt-1" style={{ color: lost ? colors.coralDark : colors.sageDark }}>Add photo</AppText>
+        </View>
         <AppText variant="h2">{v.petName.trim() || (lost ? 'Your pet' : 'Found pet')}</AppText>
       </View>
 

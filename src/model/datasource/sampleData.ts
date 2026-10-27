@@ -44,7 +44,7 @@ export function createSampleDatabase(now: Date = new Date()): Database {
 
   const owner: Owner = {
     id: 'owner-1',
-    name: 'Nour Hassan',
+    name: 'Su & Mego',
     email: 'nour.sample@pawpal.app',
     phone: '+20 100 000 0001',
     city: 'Heliopolis, Cairo',
@@ -112,17 +112,17 @@ export function createSampleDatabase(now: Date = new Date()): Database {
       id: 'pet-kiwi',
       ownerId: owner.id,
       name: 'Semsem',
-      species: 'bird',
-      breed: 'Budgerigar',
+      species: 'cat',
+      breed: 'Persian',
       sex: 'male',
       birthDate: monthsAgo(26),
-      weightKg: 0.04,
-      colour: 'Green and yellow',
-      furHex: '#86C96A',
+      weightKg: 4.5,
+      colour: 'Cream',
+      furHex: '#F1E3CF',
       neutered: false,
       allergies: [],
-      healthNotes: 'Keep away from cooking fumes and drafts.',
-      careInstructions: 'Fresh seed and water daily, cuttlebone always available.',
+      healthNotes: 'Long coat; check for matting and clean around the eyes.',
+      careInstructions: 'Brush daily, fresh water always available, scoop the litter box every day.',
     },
   ];
 
@@ -176,7 +176,7 @@ export function createSampleDatabase(now: Date = new Date()): Database {
     { id: 'r6', petId: 'pet-coco', title: 'Nail trim', category: 'grooming', due: at(-1, 17), recurrence: 'monthly', notes: '', completed: false },
     { id: 'r7', petId: 'pet-milo', title: 'Flea & tick spot-on', category: 'flea-tick', due: at(2, 19), recurrence: 'monthly', notes: 'No bath for 48h after', completed: false },
     { id: 'r8', petId: 'pet-bella', title: 'Brush teeth', category: 'dental', due: at(3, 21), recurrence: 'weekly', notes: 'Poultry-flavour toothpaste', completed: false },
-    { id: 'r9', petId: 'pet-kiwi', title: 'Clean cage', category: 'general', due: at(1, 11), recurrence: 'weekly', notes: 'Replace perches paper', completed: false },
+    { id: 'r9', petId: 'pet-kiwi', title: 'Clean litter box', category: 'general', due: at(1, 11), recurrence: 'weekly', notes: 'Full litter change', completed: false },
     { id: 'r10', petId: 'pet-coco', title: 'Refill hay', category: 'feeding', due: at(-1, 9), recurrence: 'daily', notes: '', completed: true, completedAt: at(-1, 9, 10) },
   ];
 
