@@ -67,16 +67,14 @@ export default function LostPetsFeedScreen() {
           const lost = r.type === 'lost';
           const title = r.petName && r.petName !== 'Unknown' ? r.petName : `Unknown ${speciesMeta[r.species].label.toLowerCase()}`;
           return (
-            <Pressable
-              key={r.id}
-              onPress={() => vm.toggle(r.id)}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: open }}
-              accessibilityLabel={`${r.type} ${speciesMeta[r.species].label}, ${r.lastSeenArea}. ${open ? 'Collapse' : 'Show details'}`}
-              className={`mb-3 rounded-card bg-white p-3 active:opacity-90 ${r.resolved ? 'opacity-70' : ''}`}
-              style={shadow.card}
-            >
-              <View className="flex-row">
+            <View key={r.id} className={`mb-3 rounded-card bg-white p-3 ${r.resolved ? 'opacity-70' : ''}`} style={shadow.card}>
+              <Pressable
+                onPress={() => vm.toggle(r.id)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                accessibilityLabel={`${r.type} ${speciesMeta[r.species].label}, ${r.lastSeenArea}. ${open ? 'Collapse' : 'Show details'}`}
+                className="flex-row active:opacity-90"
+              >
                 <PetAvatar species={r.species} fur={r.furHex} size={88} bg={lost ? colors.blushLight : colors.sageLight} radius={22} photo={reportPhotos[r.id]} />
                 <View className="ml-3 flex-1">
                   <View className="flex-row items-center justify-between">
@@ -93,7 +91,7 @@ export default function LostPetsFeedScreen() {
                     <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={colors.cocoa} />
                   </View>
                 </View>
-              </View>
+              </Pressable>
               {open ? (
                 <View className="mt-3 border-t border-mist pt-3">
                   <AppText variant="tiny">DESCRIPTION</AppText>
@@ -107,6 +105,7 @@ export default function LostPetsFeedScreen() {
                       <AppText variant="caption">{r.contactPhone} · posted {formatDate(r.reportedAt)}</AppText>
                     </View>
                   </View>
+                  <Button title="View full report" icon="document-text-outline" compact variant="secondary" className="mt-3" onPress={() => go(`/report/${r.id}`)} />
                   {!r.resolved ? (
                     <Button
                       title={lost ? 'I have seen this pet' : 'This is my pet'}
@@ -118,7 +117,7 @@ export default function LostPetsFeedScreen() {
                   ) : null}
                 </View>
               ) : null}
-            </Pressable>
+            </View>
           );
         })
       )}

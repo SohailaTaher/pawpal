@@ -23,7 +23,8 @@ export default function PostReportScreen() {
   const lost = v.type === 'lost';
 
   const onPost = () => {
-    if (vm.post()) router.back();
+    const saved = vm.post();
+    if (saved) router.replace(`/report/${saved.id}`);
   };
 
   return (

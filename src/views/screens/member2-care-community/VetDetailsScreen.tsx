@@ -55,6 +55,8 @@ export default function VetDetailsScreen({ id }: { id: string }) {
         <Button title="Show on map" variant="secondary" icon="map" className="w-[48.5%]" compact onPress={() => go(`/vets?id=${vet.id}`)} />
       </View>
 
+      <Button title="Book appointment" icon="calendar" className="mt-3" onPress={() => go(`/care/appointment?serviceId=${vet.id}`)} />
+
       <Card className="mt-4">
         <InfoRow icon="location-outline" label="ADDRESS" value={vet.address} />
         <InfoRow icon="time-outline" label="OPENING HOURS" value={vet.hours} />

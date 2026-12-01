@@ -1,5 +1,7 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import ReportDetailsScreen from '@/views/screens/member2-care-community/ReportDetailsScreen';
 
 export default function ReportDetailsRoute() {
-  return <EmptyScreen title="Report Details" />;
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <ReportDetailsScreen key={id} id={id} />;
 }
