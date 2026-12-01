@@ -20,7 +20,7 @@ export default function NearbyVetsScreen({ focusId }: { focusId?: string }) {
   const s = vm.selected;
   return (
     <Screen tabScreen>
-      <TabTitle title="Nearby Vets" subtitle={`Around ${vm.city} · sample area`} />
+      <TabTitle title="Nearby Vets" subtitle={`Around ${vm.city} · sample area`} right={<Button title="Explore" icon="compass" compact variant="secondary" onPress={() => go('/explore')} />} />
       <View className="mt-3 flex-row flex-wrap">
         {FILTERS.map((f) => (
           <Chip key={f.key} label={f.label} selected={vm.filter === f.key} onPress={() => vm.setFilter(f.key)} icon={f.key === 'emergency' ? 'pulse' : f.key === 'vet' ? 'medkit' : undefined} />

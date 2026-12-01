@@ -1,5 +1,8 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import type { ServiceCategory } from '@/model/entities/types';
+import ExploreServicesScreen from '@/views/screens/member2-care-community/ExploreServicesScreen';
 
 export default function ExploreRoute() {
-  return <EmptyScreen title="Explore Services" />;
+  const { category } = useLocalSearchParams<{ category?: ServiceCategory }>();
+  return <ExploreServicesScreen key={category ?? 'all'} category={category} />;
 }
