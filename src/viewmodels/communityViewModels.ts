@@ -36,6 +36,25 @@ export function useLostFoundViewModel() {
   }, [db, filter, species, query, showResolved, expandedId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+export function useReportDetailsViewModel(id: string) {
+  const db = useDatabase();
+  return useMemo(() => {
+    const report = communityRepository.report(id);
+    if (!report) return { report: undefined } as const;
+    const matches = communityRepository
+      .reports()
+      .filter((r) => r.id !== report.id && !r.resolved && r.type !== report.type && r.species === report.species)
+      .slice(0, 3);
+    return {
+      report,
+      matches,
+      showPhone: !report.isMine || db.owner.preferences.showPhoneOnReports,
+      setResolved: (resolved: boolean) => communityRepository.setResolved(report.id, resolved),
+      remove: () => communityRepository.remove(report.id),
+    };
+  }, [db, id]);
+}
+
 export interface ReportFormValues {
   type: ReportType;
   petName: string;
