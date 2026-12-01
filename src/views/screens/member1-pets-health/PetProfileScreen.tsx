@@ -87,6 +87,10 @@ export default function PetProfileScreen({ id }: { id: string }) {
           <ActionTile icon="document-text" label="Vet visits" accent={accents.peach} onPress={() => go(`/health/visits?petId=${pet.id}`)} />
           <ActionTile icon="alarm" label="Add reminder" accent={accents.grape} onPress={() => setReminderOpen(true)} />
           <ActionTile icon="create" label="Edit pet" accent={accents.coral} onPress={() => go(`/pet/form?id=${pet.id}`)} />
+          <ActionTile icon="fitness" label="Health Centre" accent={accents.sky} onPress={() => go(`/health/centre?petId=${pet.id}`)} />
+          <ActionTile icon="medical" label="Medications" accent={accents.coral} onPress={() => go(`/health/medications?petId=${pet.id}`)} />
+          <ActionTile icon="add-circle" label="Add record" accent={accents.butter} onPress={() => go(`/health/record?petId=${pet.id}`)} />
+          <ActionTile icon="calendar" label="Book vet" accent={accents.iris} onPress={() => go(`/care/appointment?petId=${pet.id}`)} />
         </View>
       </Card>
 
@@ -100,7 +104,7 @@ export default function PetProfileScreen({ id }: { id: string }) {
           <AppText variant="caption">up to date</AppText>
           {vm.vaccineSummary.overdue ? <View className="mt-2"><StatusPill status="overdue" label={`${vm.vaccineSummary.overdue} overdue`} /></View> : vm.vaccineSummary.dueSoon ? <View className="mt-2"><StatusPill status="due-soon" label={`${vm.vaccineSummary.dueSoon} due soon`} /></View> : null}
         </Card>
-        <Card className="w-[48.5%]" accessibilityLabel="Medications and allergies">
+        <Card className="w-[48.5%]" onPress={() => go(`/health/medications?petId=${pet.id}`)} accessibilityLabel="Medications and allergies">
           <AppText variant="tiny">ACTIVE MEDICATIONS</AppText>
           <AppText variant="h1" className="mt-1">{vm.activeMeds.length}</AppText>
           <AppText variant="caption" numberOfLines={1}>{vm.activeMeds[0]?.name ?? 'None right now'}</AppText>

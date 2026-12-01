@@ -1,5 +1,7 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import MedicationsScreen from '@/views/screens/member1-pets-health/MedicationsScreen';
 
 export default function MedicationsRoute() {
-  return <EmptyScreen title="Medications" />;
+  const { petId } = useLocalSearchParams<{ petId?: string }>();
+  return <MedicationsScreen key={petId ?? 'all'} petId={petId} />;
 }

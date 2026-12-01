@@ -1,5 +1,7 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
+import { useLocalSearchParams } from 'expo-router';
+import HealthRecordFormScreen from '@/views/screens/member1-pets-health/HealthRecordFormScreen';
 
 export default function HealthRecordRoute() {
-  return <EmptyScreen title="Add Health Record" />;
+  const { petId, type, id } = useLocalSearchParams<{ petId?: string; type?: string; id?: string }>();
+  return <HealthRecordFormScreen petId={petId} type={type} id={id} />;
 }
