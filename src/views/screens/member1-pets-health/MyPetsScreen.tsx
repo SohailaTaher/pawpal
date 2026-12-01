@@ -33,6 +33,9 @@ export default function MyPetsScreen() {
           <AppText variant="h2" numberOfLines={1}>{vm.greeting}, {vm.firstName}!</AppText>
           <AppText variant="caption">Ready for a paw-some day?</AppText>
         </View>
+        <View className="mr-2">
+          <IconButton icon="grid-outline" label="Home dashboard" onPress={() => go('/home')} />
+        </View>
         <IconButton icon="notifications-outline" label={`Reminders, ${vm.overdueTotal} overdue`} badge={vm.overdueTotal > 0} onPress={() => go('/reminders?tab=overdue')} />
       </View>
 

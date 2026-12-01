@@ -1,5 +1,1 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
-
-export default function HomeRoute() {
-  return <EmptyScreen title="Home" />;
-}
+export { default } from '@/views/screens/member1-pets-health/HomeDashboardScreen';
