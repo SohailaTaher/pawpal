@@ -1,17 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { formatTime, relativeDay } from '@/model/entities/dates';
 import { useRemindersViewModel, type CareTab } from '@/viewmodels/careViewModels';
 import { AppText } from '@/views/components/AppText';
+import { go } from '@/views/components/cards';
 import { PetAvatar } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen, TabTitle } from '@/views/components/Screen';
 import { Button, EmptyState, IconBubble } from '@/views/components/ui';
 import { careCategoryMeta, recurrenceLabel } from '@/views/theme/meta';
 import { colors, gradients, shadow } from '@/views/theme/tokens';
-import { ReminderSheet } from './sheets/ReminderSheet';
 
 const TABS: { key: CareTab; label: string }[] = [
   { key: 'today', label: 'Today' },
@@ -22,7 +22,6 @@ const TABS: { key: CareTab; label: string }[] = [
 
 export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }) {
   const vm = useRemindersViewModel(initialTab);
-  const [sheet, setSheet] = useState<{ id?: string } | null>(null);
   const { setTab } = vm;
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -36,7 +35,7 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
         title="Reminders"
         subtitle="Feeding, medication & daily care"
         right={
-          <Pressable onPress={() => setSheet({})} accessibilityRole="button" accessibilityLabel="Add reminder" className="h-12 w-12 items-center justify-center rounded-2xl bg-grape active:opacity-80" style={shadow.raised}>
+          <Pressable onPress={() => go(vm.petFilter === 'all' ? '/care/reminder' : `/care/reminder?petId=${vm.petFilter}`)} accessibilityRole="button" accessibilityLabel="Add reminder" className="h-12 w-12 items-center justify-center rounded-2xl bg-grape active:opacity-80" style={shadow.raised}>
             <Ionicons name="add" size={26} color="#fff" />
           </Pressable>
         }
@@ -103,7 +102,7 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
             icon={vm.tab === 'overdue' ? 'happy-outline' : 'calendar-outline'}
             title={vm.tab === 'overdue' ? 'Nothing overdue' : vm.tab === 'completed' ? 'Nothing completed yet' : 'No tasks here'}
             message={vm.tab === 'overdue' ? 'Great job keeping up with care!' : 'Add a reminder to build a routine.'}
-            action={vm.tab !== 'overdue' && vm.tab !== 'completed' ? <Button title="Add reminder" icon="add" onPress={() => setSheet({})} /> : undefined}
+            action={vm.tab !== 'overdue' && vm.tab !== 'completed' ? <Button title="Add reminder" icon="add" onPress={() => go(vm.petFilter === 'all' ? '/care/reminder' : `/care/reminder?petId=${vm.petFilter}`)} /> : undefined}
           />
         ) : (
           vm.list.map(({ r, bucket, pet }) => {
@@ -112,7 +111,7 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
             return (
               <Pressable
                 key={r.id}
-                onPress={() => setSheet({ id: r.id })}
+                onPress={() => go(`/care/reminder?id=${r.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={`${r.title}, ${pet?.name}, ${bucket}`}
                 className={`mb-2.5 flex-row items-center rounded-2xl bg-white p-3 active:opacity-80 ${bucket === 'overdue' ? 'border-l-4 border-coral' : ''}`}
@@ -146,7 +145,6 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
         Tick a recurring task and the next one is scheduled automatically.
       </AppText>
 
-      {sheet ? <ReminderSheet key={sheet.id ?? 'new'} id={sheet.id} onClose={() => setSheet(null)} /> : null}
     </Screen>
   );
 }
