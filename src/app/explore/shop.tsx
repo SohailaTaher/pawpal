@@ -1,5 +1,1 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
-
-export default function ShopRoute() {
-  return <EmptyScreen title="Shop & Essentials" />;
-}
+export { default } from '@/views/screens/member2-care-community/PetShopScreen';
