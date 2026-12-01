@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { isValidISODate, parseLocal, toISODate } from '@/model/entities/dates';
+import { isValidISODate, parseLocal, toISODate, toISODateTime } from '@/model/entities/dates';
 import { reminderBucket, type ReminderBucket } from '@/model/entities/rules';
-import type { CareCategory, Recurrence } from '@/model/entities/types';
+import type { AppointmentType, CareCategory, Recurrence, ServiceCategory } from '@/model/entities/types';
 import { careRepository } from '@/model/repositories/careRepository';
+import { exploreRepository } from '@/model/repositories/exploreRepository';
 import { first, rules, useDatabase, useForm, useNow, type Errors } from './shared';
 
 export type CareTab = ReminderBucket;
@@ -138,5 +139,118 @@ export function useReminderFormViewModel(params: { id?: string; petId?: string; 
       ),
     remove: () => existing && careRepository.removeReminder(existing.id),
     toggleComplete: () => existing && (existing.completed ? careRepository.reopen(existing.id) : careRepository.complete(existing.id)),
+  };
+}
+
+export const BOOKABLE_CATEGORIES: ServiceCategory[] = ['vet', 'emergency', 'grooming'];
+
+export interface AppointmentFormValues {
+  petId: string;
+  type: AppointmentType;
+  serviceId: string;
+  otherClinic: string;
+  date: string;
+  time: string;
+  notes: string;
+  addReminder: boolean;
+}
+
+export function validateAppointment(v: AppointmentFormValues, now: Date, taken: string[]): Errors<AppointmentFormValues> {
+  const when = isValidISODate(v.date) && /^\d{2}:\d{2}$/.test(v.time) ? parseLocal(`${v.date}T${v.time}`) : undefined;
+  return {
+    petId: v.petId ? undefined : 'Choose which pet the appointment is for.',
+    serviceId: v.serviceId ? undefined : 'Choose a clinic.',
+    otherClinic:
+      v.serviceId === 'other' ? first(rules.required(v.otherClinic, 'Clinic name'), rules.maxLength(v.otherClinic, 60, 'Clinic name')) : undefined,
+    date: !isValidISODate(v.date)
+      ? 'Choose a date.'
+      : when && when <= now
+        ? 'Pick a date and time in the future.'
+        : when && taken.includes(toISODateTime(when))
+          ? 'This pet already has an appointment at that time.'
+          : undefined,
+    time: /^\d{2}:\d{2}$/.test(v.time) ? undefined : 'Choose a time.',
+    notes: rules.maxLength(v.notes, 200, 'Notes'),
+  };
+}
+
+export function useAppointmentFormViewModel(params: { serviceId?: string; petId?: string }) {
+  const db = useDatabase();
+  const now = new Date();
+  const clinics = exploreRepository
+    .services()
+    .filter((s) => BOOKABLE_CATEGORIES.includes(s.category))
+    .sort((a, b) => a.sampleDistanceKm - b.sampleDistanceKm);
+  const preset = clinics.find((c) => c.id === params.serviceId);
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  const form = useForm<AppointmentFormValues>(
+    {
+      petId: db.pets.some((p) => p.id === params.petId) ? params.petId! : (db.pets[0]?.id ?? ''),
+      type: preset?.category === 'grooming' ? 'grooming' : 'check-up',
+      serviceId: preset?.id ?? '',
+      otherClinic: '',
+      date: toISODate(tomorrow),
+      time: '11:00',
+      notes: '',
+      addReminder: true,
+    },
+    (v) => {
+      const taken = careRepository
+        .appointments()
+        .filter((a) => a.petId === v.petId && a.status === 'scheduled')
+        .map((a) => a.dateTime);
+      return validateAppointment(v, now, taken);
+    },
+  );
+
+  const upcoming = useMemo(
+    () =>
+      careRepository
+        .appointments()
+        .filter((a) => a.status === 'scheduled' && parseLocal(a.dateTime) >= now)
+        .map((a) => ({ a, petName: db.pets.find((p) => p.id === a.petId)?.name ?? 'Pet' })),
+    [db], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  const selectedClinic = clinics.find((c) => c.id === form.values.serviceId);
+
+  const book = () => {
+    let booked: { petName: string; clinic: string; when: string } | undefined;
+    form.submit((v) => {
+      const clinicName = v.serviceId === 'other' ? v.otherClinic.trim() : (clinics.find((c) => c.id === v.serviceId)?.name ?? '');
+      const dateTime = `${v.date}T${v.time}:00`;
+      careRepository.saveAppointment({
+        petId: v.petId,
+        type: v.type,
+        dateTime,
+        clinicName,
+        serviceId: v.serviceId === 'other' ? undefined : v.serviceId,
+        notes: v.notes.trim(),
+      });
+      if (v.addReminder) {
+        const due = new Date(parseLocal(dateTime).getTime() - 60 * 60 * 1000);
+        careRepository.saveReminder({
+          petId: v.petId,
+          title: `Vet: ${clinicName}`.slice(0, 40),
+          category: v.type === 'grooming' ? 'grooming' : v.type === 'vaccination' ? 'vaccination' : 'vet',
+          due: toISODateTime(due < now ? parseLocal(dateTime) : due),
+          recurrence: 'none',
+          notes: `Appointment at ${v.time}${v.notes.trim() ? ` · ${v.notes.trim()}` : ''}`.slice(0, 200),
+        });
+      }
+      booked = { petName: db.pets.find((p) => p.id === v.petId)?.name ?? 'Your pet', clinic: clinicName, when: dateTime };
+    });
+    return booked;
+  };
+
+  return {
+    ...form,
+    pets: db.pets,
+    clinics,
+    selectedClinic,
+    upcoming,
+    book,
+    cancel: (id: string) => careRepository.setAppointmentStatus(id, 'cancelled'),
   };
 }
