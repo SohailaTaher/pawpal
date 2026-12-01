@@ -100,7 +100,7 @@ export default function PetProfileScreen({ id }: { id: string }) {
           <AppText variant="caption">up to date</AppText>
           {vm.vaccineSummary.overdue ? <View className="mt-2"><StatusPill status="overdue" label={`${vm.vaccineSummary.overdue} overdue`} /></View> : vm.vaccineSummary.dueSoon ? <View className="mt-2"><StatusPill status="due-soon" label={`${vm.vaccineSummary.dueSoon} due soon`} /></View> : null}
         </Card>
-        <Card className="w-[48.5%]" accessibilityLabel="Medications and allergies">
+        <Card className="w-[48.5%]" onPress={() => go(`/health/medications?petId=${pet.id}`)} accessibilityLabel="Medications and allergies">
           <AppText variant="tiny">ACTIVE MEDICATIONS</AppText>
           <AppText variant="h1" className="mt-1">{vm.activeMeds.length}</AppText>
           <AppText variant="caption" numberOfLines={1}>{vm.activeMeds[0]?.name ?? 'None right now'}</AppText>
