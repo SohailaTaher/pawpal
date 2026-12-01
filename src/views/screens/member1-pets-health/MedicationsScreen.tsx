@@ -27,7 +27,7 @@ function MedCard({
   onDelete: () => void;
 }) {
   return (
-    <Card className={`mb-3 ${active ? '' : 'opacity-80'}`} onPress={() => go(`/health/record?id=${m.id}`)} accessibilityLabel={`${m.name} for ${petName}. Tap to edit.`}>
+    <Card className={`mb-3 ${active ? '' : 'opacity-80'}`} accessibilityLabel={`${m.name} for ${petName}`}>
       <View className="flex-row items-start">
         <IconBubble icon="medical" accent={active ? accents.coral : accents.cocoa} size={46} />
         <View className="ml-3 flex-1">
@@ -41,17 +41,21 @@ function MedCard({
         </View>
       </View>
       {active ? (
-        <View className="mt-3 flex-row items-center justify-between rounded-2xl bg-lavender-light p-2.5">
-          <View className="flex-1 flex-row items-center">
+        <View className="mt-3 rounded-2xl bg-lavender-light p-2.5">
+          <View className="flex-row items-center">
             <Ionicons name="time-outline" size={16} color={colors.grape} />
-            <AppText variant="label" className="ml-1.5 flex-1" numberOfLines={1}>
-              {m.nextDose ? `Next: ${relativeDay(m.nextDose)} ${formatTime(m.nextDose)}` : 'No more doses scheduled'}
+            <AppText variant="label" className="ml-1.5 flex-1">
+              {m.nextDose ? `Next dose: ${relativeDay(m.nextDose)}, ${formatTime(m.nextDose)}` : 'No more doses scheduled'}
             </AppText>
           </View>
-          {m.nextDose ? <Button title="Dose given" compact variant="outline" icon="checkmark" onPress={onGive} /> : null}
+          {m.nextDose ? <Button title="Mark dose given" compact variant="outline" icon="checkmark" className="mt-2" onPress={onGive} /> : null}
         </View>
       ) : null}
       <View className="mt-2 flex-row justify-end">
+        <Pressable onPress={() => go(`/health/record?id=${m.id}`)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Edit ${m.name}`} className="mr-4 flex-row items-center p-1">
+          <Ionicons name="create-outline" size={15} color={colors.grapeDark} />
+          <AppText variant="tiny" className="ml-1" style={{ color: colors.grapeDark }}>Edit</AppText>
+        </Pressable>
         <Pressable onPress={onDelete} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Delete ${m.name}`} className="flex-row items-center p-1">
           <Ionicons name="trash-outline" size={15} color={colors.coralDark} />
           <AppText variant="tiny" className="ml-1" style={{ color: colors.coralDark }}>Delete</AppText>
