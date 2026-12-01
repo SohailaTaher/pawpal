@@ -1,5 +1,1 @@
-import EmptyScreen from '@/views/screens/future/EmptyScreen';
-
-export default function ProfileRoute() {
-  return <EmptyScreen title="Profile & Settings" />;
-}
+export { default } from '@/views/screens/member1-pets-health/ProfileSettingsScreen';

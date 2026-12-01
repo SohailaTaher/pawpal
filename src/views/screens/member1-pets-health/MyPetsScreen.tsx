@@ -1,11 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, View } from 'react-native';
-import { useSession } from '@/viewmodels/authViewModels';
 import { usePetsViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go, tintFor } from '@/views/components/cards';
-import { confirmAction } from '@/views/components/confirm';
 import { PetAvatar, PetIllustration } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen } from '@/views/components/Screen';
@@ -15,7 +13,6 @@ import { colors, gradients, shadow } from '@/views/theme/tokens';
 
 export default function MyPetsScreen() {
   const vm = usePetsViewModel();
-  const session = useSession();
   const f = vm.featured;
   const wellness =
     f?.level === 'overdue'
@@ -27,7 +24,7 @@ export default function MyPetsScreen() {
   return (
     <Screen tabScreen>
       <View className="flex-row items-center pt-3">
-        <Pressable onPress={() => confirmAction('Sign out?', session.email ? `Signed in as ${session.email}` : 'You will return to the sign-in screen.', session.signOut, 'Sign out')} accessibilityRole="button" accessibilityLabel="Account: sign out">
+        <Pressable onPress={() => go('/profile')} accessibilityRole="button" accessibilityLabel="Profile and settings">
           <LinearGradient colors={gradients.primary} style={{ width: 50, height: 50, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}>
             <AppText variant="h2" style={{ color: '#fff' }}>{vm.firstName[0]}</AppText>
           </LinearGradient>
