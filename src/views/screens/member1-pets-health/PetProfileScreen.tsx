@@ -87,6 +87,10 @@ export default function PetProfileScreen({ id }: { id: string }) {
           <ActionTile icon="document-text" label="Vet visits" accent={accents.peach} onPress={() => go(`/health/visits?petId=${pet.id}`)} />
           <ActionTile icon="alarm" label="Add reminder" accent={accents.grape} onPress={() => setReminderOpen(true)} />
           <ActionTile icon="create" label="Edit pet" accent={accents.coral} onPress={() => go(`/pet/form?id=${pet.id}`)} />
+          <ActionTile icon="fitness" label="Health Centre" accent={accents.sky} onPress={() => go(`/health/centre?petId=${pet.id}`)} />
+          <ActionTile icon="medical" label="Medications" accent={accents.coral} onPress={() => go(`/health/medications?petId=${pet.id}`)} />
+          <ActionTile icon="add-circle" label="Add record" accent={accents.butter} onPress={() => go(`/health/record?petId=${pet.id}`)} />
+          <ActionTile icon="calendar" label="Book vet" accent={accents.iris} onPress={() => go(`/care/appointment?petId=${pet.id}`)} />
         </View>
       </Card>
 
