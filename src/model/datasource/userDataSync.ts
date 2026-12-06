@@ -5,7 +5,7 @@
  */
 import type { Database } from './sampleData';
 import { dataSource } from './MemoryDataSource';
-import { rowToMedication, rowToOwner, rowToPet, rowToVaccination, rowToVisit, rowToWeight } from './rowMappers';
+import { rowToAppointment, rowToMedication, rowToOwner, rowToPet, rowToReminder, rowToReport, rowToVaccination, rowToVisit, rowToWeight } from './rowMappers';
 import { supabase } from './supabaseClient';
 
 export type SyncStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -22,8 +22,8 @@ function setState(next: SyncState) {
   listeners.forEach((l) => l());
 }
 
-/** Collections that belong to the user. Reminders/appointments stay local until Member 2 moves them to Supabase. */
-const EMPTY_USER_DATA: Partial<Database> = { pets: [], weights: [], vaccinations: [], visits: [], medications: [], reminders: [], appointments: [] };
+/** Everything that comes from Supabase. Services, products and the essentials checklist stay as built-in app content. */
+const EMPTY_USER_DATA: Partial<Database> = { pets: [], weights: [], vaccinations: [], visits: [], medications: [], reminders: [], appointments: [], reports: [] };
 
 /** Id of the signed-in user, read from the saved session (no network call). */
 export async function requireUserId(): Promise<string> {
@@ -44,7 +44,7 @@ export const userDataSync = {
     if (!force && state.userId === userId && (state.status === 'loading' || state.status === 'ready')) return;
     setState({ status: 'loading', userId });
     try {
-      // RLS returns only this user's rows, so no user filter is needed.
+      // RLS returns only this user's rows (and every user's lost & found reports), so no user filter is needed.
       const results = await Promise.all([
         supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
         supabase.from('pets').select('*').order('created_at'),
@@ -52,11 +52,14 @@ export const userDataSync = {
         supabase.from('vaccinations').select('*').order('date_given', { ascending: false }),
         supabase.from('vet_visits').select('*').order('date_time', { ascending: false }),
         supabase.from('medications').select('*'),
+        supabase.from('reminders').select('*').order('due'),
+        supabase.from('appointments').select('*').order('date_time'),
+        supabase.from('lost_found_reports').select('*').order('reported_at', { ascending: false }).limit(100),
       ]);
       const failed = results.find((r) => r.error);
       if (failed?.error) throw failed.error;
       if (state.userId !== userId) return; // signed out or switched user while loading
-      const [profile, pets, weights, vaccinations, visits, medications] = results;
+      const [profile, pets, weights, vaccinations, visits, medications, reminders, appointments, reports] = results;
 
       const owner = profile.data ? rowToOwner(profile.data) : { ...dataSource.snapshot().owner, id: userId };
       dataSource.setOwner(owner);
@@ -66,8 +69,9 @@ export const userDataSync = {
         vaccinations: (vaccinations.data ?? []).map(rowToVaccination),
         visits: (visits.data ?? []).map(rowToVisit),
         medications: (medications.data ?? []).map(rowToMedication),
-        reminders: [],
-        appointments: [],
+        reminders: (reminders.data ?? []).map(rowToReminder),
+        appointments: (appointments.data ?? []).map(rowToAppointment),
+        reports: (reports.data ?? []).map((r) => rowToReport(r, userId)),
       });
       setState({ status: 'ready', userId });
     } catch (error) {

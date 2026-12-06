@@ -75,7 +75,7 @@ export function usePetProfileViewModel(id: string) {
       todaysCare,
       weights,
       status,
-      completeReminder: (rid: string) => careRepository.complete(rid),
+      completeReminder: (rid: string) => attempt(() => careRepository.complete(rid), 'Could not update this reminder. Please try again.'),
       /** Returns an error message, or undefined when the pet was deleted. */
       deletePet: () => attempt(() => petRepository.remove(id), 'Could not remove this pet. Please try again.'),
     };

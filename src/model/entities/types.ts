@@ -178,10 +178,14 @@ export interface LostFoundReport {
   colour: string;
   furHex: string;
   lastSeenArea: string;
+  /** Where the pet was last seen, if the reporter shared their location. */
+  lat?: number;
+  lng?: number;
   seenDate: ISODate;
   description: string;
   contactName: string;
   contactPhone: string;
+  photoUrl?: string;
   reportedAt: ISODateTime;
   resolved: boolean;
   isMine: boolean;

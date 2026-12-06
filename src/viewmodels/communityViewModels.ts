@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { isValidISODate, toISODate } from '@/model/entities/dates';
 import type { LostFoundReport, ReportType, Species } from '@/model/entities/types';
-import { communityRepository } from '@/model/repositories/communityRepository';
-import { first, rules, useDatabase, useForm, type Errors } from './shared';
+import { communityRepository, type ReportInput } from '@/model/repositories/communityRepository';
+import { attempt, first, rules, useDatabase, useForm, useServerAction, type Errors } from './shared';
 
 export function useLostFoundViewModel() {
   const db = useDatabase();
@@ -49,8 +49,9 @@ export function useReportDetailsViewModel(id: string) {
       report,
       matches,
       showPhone: !report.isMine || db.owner.preferences.showPhoneOnReports,
-      setResolved: (resolved: boolean) => communityRepository.setResolved(report.id, resolved),
-      remove: () => communityRepository.remove(report.id),
+      /** Each returns an error message, or undefined when it worked. */
+      setResolved: (resolved: boolean) => attempt(() => communityRepository.setResolved(report.id, resolved), 'Could not update this report. Please try again.'),
+      remove: () => attempt(() => communityRepository.remove(report.id), 'Could not delete this report. Please try again.'),
     };
   }, [db, id]);
 }
@@ -105,10 +106,13 @@ export function usePostReportViewModel() {
     (v) => validateReport(v, today),
   );
 
-  const post = (): LostFoundReport | undefined => {
-    let saved: LostFoundReport | undefined;
+  const server = useServerAction();
+
+  /** Validates, then posts to Supabase. Returns the report, or undefined if invalid or the server failed. */
+  const post = async (): Promise<LostFoundReport | undefined> => {
+    let input: ReportInput | undefined;
     form.submit((v) => {
-      saved = communityRepository.create({
+      input = {
         type: v.type,
         petName: v.petName.trim() || undefined,
         species: v.species,
@@ -120,10 +124,12 @@ export function usePostReportViewModel() {
         description: v.description.trim(),
         contactName: v.contactName.trim(),
         contactPhone: v.contactPhone.trim(),
-      });
+      };
     });
-    return saved;
+    if (!input) return undefined;
+    const report = input;
+    return server.run(() => communityRepository.create(report));
   };
 
-  return { ...form, today, post };
+  return { ...form, today, post, busy: server.busy, serverError: server.serverError };
 }

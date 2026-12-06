@@ -6,6 +6,7 @@ import { usePostReportViewModel } from '@/viewmodels/communityViewModels';
 import { AppText } from '@/views/components/AppText';
 import { ChipSelect, ColourPicker, DateField, FormSection, TextField } from '@/views/components/forms';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { ServerError } from '@/views/components/ServerError';
 import { Button } from '@/views/components/ui';
 import { furPalette, speciesMeta } from '@/views/theme/meta';
 import { colors, shadow } from '@/views/theme/tokens';
@@ -22,15 +23,20 @@ export default function PostReportScreen() {
   const e = vm.errors;
   const lost = v.type === 'lost';
 
-  const onPost = () => {
-    const saved = vm.post();
+  const onPost = async () => {
+    const saved = await vm.post();
     if (saved) router.replace(`/report/${saved.id}`);
   };
 
   return (
     <Screen
       header={<ScreenHeader title="Report a pet" />}
-      footer={<Button title="Post report" icon="megaphone" onPress={onPost} />}
+      footer={
+        <>
+          <ServerError message={vm.serverError} />
+          <Button title={vm.busy ? 'Posting…' : 'Post report'} icon="megaphone" onPress={onPost} disabled={vm.busy} />
+        </>
+      }
     >
       <View className="flex-row rounded-2xl bg-lavender-light p-1">
         {TYPES.map((t) => {

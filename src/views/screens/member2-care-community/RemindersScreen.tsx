@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { formatTime, relativeDay } from '@/model/entities/dates';
 import { useRemindersViewModel, type CareTab } from '@/viewmodels/careViewModels';
 import { AppText } from '@/views/components/AppText';
+import { notify } from '@/views/components/confirm';
 import { go } from '@/views/components/cards';
 import { PetAvatar } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
@@ -127,7 +128,10 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
                   </View>
                 </View>
                 <Pressable
-                  onPress={() => (done ? vm.reopen(r.id) : vm.complete(r.id))}
+                  onPress={async () => {
+                    const err = await (done ? vm.reopen(r.id) : vm.complete(r.id));
+                    if (err) notify('Could not update reminder', err);
+                  }}
                   hitSlop={8}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: done }}

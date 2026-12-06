@@ -142,7 +142,11 @@ export default function PetProfileScreen({ id }: { id: string }) {
                 <AppText variant="caption">{formatTime(r.due)} · {m.label}</AppText>
               </View>
               <Pressable
-                onPress={() => !r.completed && vm.completeReminder(r.id)}
+                onPress={async () => {
+                  if (r.completed) return;
+                  const err = await vm.completeReminder(r.id);
+                  if (err) notify('Could not update reminder', err);
+                }}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: r.completed }}
                 accessibilityLabel={`Mark ${r.title} done`}
