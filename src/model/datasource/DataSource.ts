@@ -9,6 +9,8 @@ export interface DataSource {
   subscribe(listener: () => void): () => void;
   upsert<K extends CollectionName>(collection: K, item: ItemOf<K>): void;
   remove<K extends CollectionName>(collection: K, id: string): void;
+  /** Replaces several collections at once (used after loading from Supabase). */
+  replace(patch: Partial<Database>): void;
   setOwner(owner: Owner): void;
 }
 

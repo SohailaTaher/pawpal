@@ -1,9 +1,26 @@
+/**
+ * MODEL: pets and weight history, stored in Supabase (tables pets, weight_entries).
+ * Reads come from the local cache; writes go to Supabase first and update the cache on success.
+ */
 import { toISODate } from '../entities/dates';
 import type { Pet, WeightEntry } from '../entities/types';
-import { newId, type DataSource } from '../datasource/DataSource';
+import type { DataSource } from '../datasource/DataSource';
 import { dataSource } from '../datasource/MemoryDataSource';
+import { petToRow, rowToPet, rowToWeight } from '../datasource/rowMappers';
+import { supabase } from '../datasource/supabaseClient';
+import { requireUserId } from '../datasource/userDataSync';
 
-export function createPetRepository(ds: DataSource) {
+export type PetInput = Omit<Pet, 'id' | 'ownerId'> & { id?: string };
+
+export function createPetRepository(ds: DataSource, db = supabase) {
+  async function insertWeight(petId: string, kg: number, date: string): Promise<WeightEntry> {
+    const { data, error } = await db.from('weight_entries').insert({ pet_id: petId, kg, date }).select().single();
+    if (error) throw error;
+    const entry = rowToWeight(data);
+    ds.upsert('weights', entry);
+    return entry;
+  }
+
   return {
     list: (): Pet[] => ds.snapshot().pets,
     get: (id: string): Pet | undefined => ds.snapshot().pets.find((p) => p.id === id),
@@ -13,29 +30,48 @@ export function createPetRepository(ds: DataSource) {
         .weights.filter((w) => w.petId === petId)
         .sort((a, b) => a.date.localeCompare(b.date)),
 
-    save(input: Omit<Pet, 'id' | 'ownerId'> & { id?: string }): Pet {
+    async save(input: PetInput): Promise<Pet> {
+      const userId = await requireUserId();
       const existing = input.id ? ds.snapshot().pets.find((p) => p.id === input.id) : undefined;
-      const pet: Pet = { ...input, id: input.id ?? newId('pet'), ownerId: ds.snapshot().owner.id };
+      const row = petToRow(input, userId);
+      const request = existing ? db.from('pets').update(row).eq('id', existing.id) : db.from('pets').insert(row);
+      const { data, error } = await request.select().single();
+      if (error) throw error;
+      const pet = rowToPet(data);
       ds.upsert('pets', pet);
       if (!existing || existing.weightKg !== pet.weightKg) {
-        ds.upsert('weights', { id: newId('w'), petId: pet.id, date: toISODate(new Date()), kg: pet.weightKg });
+        // The pet is already saved; a missing chart point should not fail the whole save.
+        await insertWeight(pet.id, pet.weightKg, toISODate(new Date())).catch((e) => console.warn('Weight entry not saved:', e?.message ?? e));
       }
       return pet;
     },
 
-    addWeight(petId: string, kg: number, date: string) {
-      ds.upsert('weights', { id: newId('w'), petId, date, kg });
+    async addWeight(petId: string, kg: number, date: string): Promise<void> {
+      await insertWeight(petId, kg, date);
       const pet = ds.snapshot().pets.find((p) => p.id === petId);
       const latest = this.weights(petId).at(-1);
-      if (pet && latest && latest.date <= date) ds.upsert('pets', { ...pet, weightKg: kg });
+      if (pet && latest && latest.date <= date) {
+        const { error } = await db.from('pets').update({ weight_kg: kg }).eq('id', petId);
+        if (error) throw error;
+        ds.upsert('pets', { ...pet, weightKg: kg });
+      }
     },
 
-    remove(id: string) {
-      const db = ds.snapshot();
-      (['weights', 'vaccinations', 'visits', 'medications', 'reminders', 'appointments'] as const).forEach((c) =>
-        (db[c] as { id: string; petId: string }[]).filter((x) => x.petId === id).forEach((x) => ds.remove(c, x.id)),
-      );
-      ds.remove('pets', id);
+    async remove(id: string): Promise<void> {
+      // ON DELETE CASCADE removes the pet's weights, vaccinations, visits, medications, reminders and appointments.
+      const { error } = await db.from('pets').delete().eq('id', id);
+      if (error) throw error;
+      const snap = ds.snapshot();
+      const keep = <T extends { petId: string }>(list: T[]) => list.filter((x) => x.petId !== id);
+      ds.replace({
+        pets: snap.pets.filter((p) => p.id !== id),
+        weights: keep(snap.weights),
+        vaccinations: keep(snap.vaccinations),
+        visits: keep(snap.visits),
+        medications: keep(snap.medications),
+        reminders: keep(snap.reminders),
+        appointments: keep(snap.appointments),
+      });
     },
   };
 }

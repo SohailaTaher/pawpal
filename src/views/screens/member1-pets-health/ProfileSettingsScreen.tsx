@@ -6,6 +6,7 @@ import { go } from '@/views/components/cards';
 import { confirmAction, notify } from '@/views/components/confirm';
 import { ChipSelect, FormSection, SwitchRow, TextField } from '@/views/components/forms';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { ServerError } from '@/views/components/ServerError';
 import { Button, Card, SectionHeader } from '@/views/components/ui';
 import { colors, gradients } from '@/views/theme/tokens';
 
@@ -25,8 +26,12 @@ export default function ProfileSettingsScreen() {
   const v = vm.values;
   const e = vm.errors;
 
-  const onSave = () => {
-    if (vm.save()) notify('Profile saved', 'Your details have been updated.');
+  const onSave = async () => {
+    if (await vm.save()) notify('Profile saved', 'Your details have been updated.');
+  };
+  const setPref = async (...args: Parameters<typeof vm.setPreference>) => {
+    const err = await vm.setPreference(...args);
+    if (err) notify('Setting not saved', err);
   };
 
   return (
@@ -52,10 +57,15 @@ export default function ProfileSettingsScreen() {
       <SectionHeader title="Your details" />
       <FormSection>
         <TextField label="Full name" required value={v.name} onChangeText={(t) => vm.set('name', t)} error={e.name} icon="person-outline" maxLength={40} autoComplete="name" autoCapitalize="words" />
-        <TextField label="Email" required value={v.email} onChangeText={(t) => vm.set('email', t)} error={e.email} icon="mail-outline" keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+        <View className="mb-4">
+          <AppText variant="label">Email</AppText>
+          <AppText variant="body" className="mt-1">{v.email}</AppText>
+          <AppText variant="tiny" className="mt-0.5">This is your sign-in email and cannot be changed here.</AppText>
+        </View>
         <TextField label="Phone" required value={v.phone} onChangeText={(t) => vm.set('phone', t)} error={e.phone} icon="call-outline" keyboardType="phone-pad" placeholder="+20 100 000 0000" />
         <TextField label="City / area" required value={v.city} onChangeText={(t) => vm.set('city', t)} error={e.city} icon="location-outline" maxLength={60} />
-        <Button title="Save details" icon="checkmark" onPress={onSave} disabled={!vm.dirty} />
+        <ServerError message={vm.serverError} />
+        <Button title={vm.busy ? 'Saving…' : 'Save details'} icon="checkmark" onPress={onSave} disabled={!vm.dirty || vm.busy} />
         {vm.dirty ? <Button title="Discard changes" variant="ghost" compact className="mt-1" onPress={vm.reset} /> : null}
       </FormSection>
 
@@ -68,21 +78,21 @@ export default function ProfileSettingsScreen() {
             { value: 'lb', label: 'Pounds (lb)' },
           ]}
           value={vm.prefs.weightUnit}
-          onChange={(u) => vm.setPreference('weightUnit', u)}
+          onChange={(u) => setPref('weightUnit', u)}
         />
         <ChipSelect<string>
           label="Remind me"
           options={REMINDER_LEAD_OPTIONS.map((m) => ({ value: String(m), label: leadLabel(m) }))}
           value={String(vm.prefs.reminderLeadMinutes)}
-          onChange={(m) => vm.setPreference('reminderLeadMinutes', Number(m))}
+          onChange={(m) => setPref('reminderLeadMinutes', Number(m))}
         />
-        <SwitchRow icon="sunny-outline" label="Daily summary" description="A morning overview of today's care" value={vm.prefs.dailySummary} onChange={(b) => vm.setPreference('dailySummary', b)} />
+        <SwitchRow icon="sunny-outline" label="Daily summary" description="A morning overview of today's care" value={vm.prefs.dailySummary} onChange={(b) => setPref('dailySummary', b)} />
       </FormSection>
 
       <SectionHeader title="Privacy" />
       <FormSection>
-        <SwitchRow icon="call-outline" label="Show my phone on reports" description="Lets people contact you about lost & found posts" value={vm.prefs.showPhoneOnReports} onChange={(b) => vm.setPreference('showPhoneOnReports', b)} />
-        <SwitchRow icon="navigate-outline" label="Share approximate location" description="Used to sort nearby vets and services" value={vm.prefs.shareApproxLocation} onChange={(b) => vm.setPreference('shareApproxLocation', b)} />
+        <SwitchRow icon="call-outline" label="Show my phone on reports" description="Lets people contact you about lost & found posts" value={vm.prefs.showPhoneOnReports} onChange={(b) => setPref('showPhoneOnReports', b)} />
+        <SwitchRow icon="navigate-outline" label="Share approximate location" description="Used to sort nearby vets and services" value={vm.prefs.shareApproxLocation} onChange={(b) => setPref('shareApproxLocation', b)} />
       </FormSection>
 
       <SectionHeader title="More" />
@@ -96,7 +106,7 @@ export default function ProfileSettingsScreen() {
         variant="danger"
         icon="log-out-outline"
         className="mt-6"
-        onPress={() => confirmAction('Sign out?', `Signed in as ${vm.owner.email}`, vm.signOut, 'Sign out')}
+        onPress={() => confirmAction('Sign out?', `Signed in as ${vm.owner.email}`, async () => { const err = await vm.signOut(); if (err) notify('Sign out failed', err); }, 'Sign out')}
       />
       <AppText variant="tiny" className="mt-3 text-center">PawPal stores your data on this device only (prototype).</AppText>
     </Screen>

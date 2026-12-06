@@ -5,7 +5,7 @@ import { formatDate, relativeDay } from '@/model/entities/dates';
 import type { VaccineStatus } from '@/model/entities/rules';
 import { useVaccinationsViewModel } from '@/viewmodels/healthViewModels';
 import { AppText } from '@/views/components/AppText';
-import { confirmAction } from '@/views/components/confirm';
+import { confirmAction, notify } from '@/views/components/confirm';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, SectionHeader, StatusPill } from '@/views/components/ui';
 import type { Status } from '@/views/theme/meta';
@@ -91,7 +91,7 @@ export default function VaccinationScheduleScreen({ petId }: { petId: string }) 
                 <AppText variant="label">{v.name}</AppText>
                 <AppText variant="caption">{formatDate(v.dateGiven)} · {v.clinic}</AppText>
               </View>
-              <Button title="Delete" compact variant="ghost" onPress={() => confirmAction('Delete record?', `${v.name} on ${formatDate(v.dateGiven)}`, () => vm.remove(v.id))} />
+              <Button title="Delete" compact variant="ghost" onPress={() => confirmAction('Delete record?', `${v.name} on ${formatDate(v.dateGiven)}`, async () => { const err = await vm.remove(v.id); if (err) notify('Could not delete', err); })} />
             </Card>
           ))}
         </>

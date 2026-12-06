@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSignUpViewModel } from '@/viewmodels/authViewModels';
 import { AppText } from '@/views/components/AppText';
 import { FieldError, TextField } from '@/views/components/forms';
+import { ServerError } from '@/views/components/ServerError';
 import { Button, IconButton } from '@/views/components/ui';
 import { colors, shadow } from '@/views/theme/tokens';
 import { AuthHero } from './AuthHero';
@@ -58,7 +59,10 @@ export default function SignUpScreen() {
               <AppText variant="body" className="ml-2.5 flex-1">I agree to the Terms and Privacy notice (sample)</AppText>
             </Pressable>
             <FieldError message={e.agreed} />
-            <Button title="Create account" icon="paw" className="mt-4" onPress={vm.signUp} />
+            <View className="mt-4">
+              <ServerError message={vm.serverError} />
+            </View>
+            <Button title={vm.busy ? 'Creating account…' : 'Create account'} icon="paw" disabled={vm.busy} onPress={vm.signUp} />
             <View className="mt-4 flex-row items-center justify-center">
               <AppText variant="body">Already have an account? </AppText>
               <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/sign-in'))} hitSlop={8} accessibilityRole="link">

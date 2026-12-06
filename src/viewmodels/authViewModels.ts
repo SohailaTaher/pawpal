@@ -1,10 +1,22 @@
 import { useSyncExternalStore } from 'react';
+import { friendlyError } from '@/model/entities/errors';
 import { authRepository } from '@/model/repositories/authRepository';
-import { first, rules, useForm, type Errors } from './shared';
+import { first, rules, useForm, useServerAction, type Errors } from './shared';
 
 export function useSession() {
   const session = useSyncExternalStore(authRepository.subscribe, authRepository.get, authRepository.get);
-  return { ...session, signOut: () => authRepository.signOut() };
+  return {
+    ...session,
+    loading: session.status === 'loading',
+    signOut: async (): Promise<string | undefined> => {
+      try {
+        await authRepository.signOut();
+        return undefined;
+      } catch (e) {
+        return friendlyError(e, 'Could not sign out. Please try again.');
+      }
+    },
+  };
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -30,6 +42,7 @@ export function passwordStrength(v: string): 0 | 1 | 2 | 3 {
   return score as 0 | 1 | 2 | 3;
 }
 
+
 export interface SignInValues {
   email: string;
   password: string;
@@ -41,7 +54,13 @@ export function validateSignIn(v: SignInValues): Errors<SignInValues> {
 
 export function useSignInViewModel() {
   const form = useForm<SignInValues>({ email: '', password: '' }, validateSignIn);
-  return { ...form, signIn: () => form.submit((v) => authRepository.signIn(v.email)) };
+  const server = useServerAction();
+  return {
+    ...form,
+    busy: server.busy,
+    serverError: server.serverError,
+    signIn: () => form.submit((v) => void server.run(() => authRepository.signIn(v.email, v.password))),
+  };
 }
 
 export interface SignUpValues {
@@ -64,9 +83,12 @@ export function validateSignUp(v: SignUpValues): Errors<SignUpValues> {
 
 export function useSignUpViewModel() {
   const form = useForm<SignUpValues>({ name: '', email: '', password: '', confirm: '', agreed: false }, validateSignUp);
+  const server = useServerAction();
   return {
     ...form,
     strength: passwordStrength(form.values.password),
-    signUp: () => form.submit((v) => authRepository.signUp(v.name, v.email)),
+    busy: server.busy,
+    serverError: server.serverError,
+    signUp: () => form.submit((v) => void server.run(() => authRepository.signUp(v.name, v.email, v.password))),
   };
 }

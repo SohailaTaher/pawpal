@@ -9,6 +9,7 @@ import { ChipSelect, ColourPicker, DateField, FormSection, SwitchRow, TextField 
 import { PetAvatar } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { ServerError } from '@/views/components/ServerError';
 import { Button } from '@/views/components/ui';
 import { furPalette, speciesMeta } from '@/views/theme/meta';
 import { colors } from '@/views/theme/tokens';
@@ -20,8 +21,8 @@ export default function PetFormScreen({ id }: { id?: string }) {
   const v = vm.values;
   const e = vm.errors;
 
-  const onSave = () => {
-    const pet = vm.save();
+  const onSave = async () => {
+    const pet = await vm.save();
     if (!pet) return;
     if (vm.isEdit) router.back();
     else router.replace(`/pet/${pet.id}`);
@@ -30,7 +31,12 @@ export default function PetFormScreen({ id }: { id?: string }) {
   return (
     <Screen
       header={<ScreenHeader title={vm.isEdit ? `Edit ${v.name || 'pet'}` : 'Add a pet'} />}
-      footer={<Button title={vm.isEdit ? 'Save changes' : 'Add pet'} icon="checkmark" onPress={onSave} />}
+      footer={
+        <>
+          <ServerError message={vm.serverError} />
+          <Button title={vm.busy ? 'Saving…' : vm.isEdit ? 'Save changes' : 'Add pet'} icon="checkmark" onPress={onSave} disabled={vm.busy} />
+        </>
+      }
     >
       <View className="mb-4 items-center rounded-card bg-lavender-light py-3">
         {id && petPhotos[id] ? (

@@ -15,9 +15,9 @@ import { colors } from '@/views/theme/tokens';
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold });
-  const { signedIn } = useSession();
+  const { signedIn, loading } = useSession();
 
-  if (!loaded && !error) {
+  if ((!loaded && !error) || loading) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream }}>
         <ActivityIndicator color={colors.grape} />

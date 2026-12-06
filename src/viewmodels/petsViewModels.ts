@@ -4,9 +4,9 @@ import { formatWeight, latestVaccinations, medicationStatus, petAge, toKg, vacci
 import type { Pet, Sex, Species } from '@/model/entities/types';
 import { careRepository } from '@/model/repositories/careRepository';
 import { healthRepository } from '@/model/repositories/healthRepository';
-import { petRepository } from '@/model/repositories/petRepository';
+import { petRepository, type PetInput } from '@/model/repositories/petRepository';
 import { buildAgenda } from './agenda';
-import { first, rules, useDatabase, useForm, useNow, type Errors } from './shared';
+import { attempt, first, rules, useDatabase, useForm, useNow, useServerAction, useSyncStatus, type Errors } from './shared';
 
 function petStatus(db: ReturnType<typeof useDatabase>, petId: string, now: Date) {
   const agenda = buildAgenda(db, now, { petId, days: 7 });
@@ -17,6 +17,7 @@ function petStatus(db: ReturnType<typeof useDatabase>, petId: string, now: Date)
 
 export function usePetsViewModel() {
   const db = useDatabase();
+  const sync = useSyncStatus();
   const now = useNow();
   const [filter, setFilter] = useState<Species | 'all'>('all');
   const [query, setQuery] = useState('');
@@ -35,8 +36,8 @@ export function usePetsViewModel() {
     const ranked = all.map((p) => ({ pet: p, ...petStatus(db, p.id, now) }));
     const featured = [...ranked].sort((a, b) => b.overdue - a.overdue || b.soon - a.soon)[0];
     const overdueTotal = ranked.reduce((n, p) => n + p.overdue, 0);
-    return { pets, total: all.length, speciesPresent, filter, setFilter, query, setQuery, greeting, firstName: db.owner.name, featured, overdueTotal };
-  }, [db, filter, query]); // eslint-disable-line react-hooks/exhaustive-deps
+    return { pets, total: all.length, speciesPresent, filter, setFilter, query, setQuery, greeting, firstName: db.owner.name, featured, overdueTotal, sync };
+  }, [db, filter, query, sync.loading, sync.error]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 export function usePetProfileViewModel(id: string) {
@@ -75,7 +76,8 @@ export function usePetProfileViewModel(id: string) {
       weights,
       status,
       completeReminder: (rid: string) => careRepository.complete(rid),
-      deletePet: () => petRepository.remove(id),
+      /** Returns an error message, or undefined when the pet was deleted. */
+      deletePet: () => attempt(() => petRepository.remove(id), 'Could not remove this pet. Please try again.'),
     };
   }, [db, id]); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -167,10 +169,13 @@ export function usePetFormViewModel(id?: string) {
     (v) => validatePet(v, unit, today),
   );
 
-  const save = (): Pet | undefined => {
-    let saved: Pet | undefined;
+  const server = useServerAction();
+
+  /** Validates, then saves to Supabase. Returns the saved pet, or undefined if invalid or the server failed. */
+  const save = async (): Promise<Pet | undefined> => {
+    let input: PetInput | undefined;
     form.submit((v) => {
-      saved = petRepository.save({
+      input = {
         id: existing?.id,
         name: v.name.trim(),
         species: v.species,
@@ -188,10 +193,13 @@ export function usePetFormViewModel(id?: string) {
           .filter(Boolean),
         healthNotes: v.healthNotes.trim(),
         careInstructions: v.careInstructions.trim(),
-      });
+        photoUrl: existing?.photoUrl,
+      };
     });
-    return saved;
+    if (!input) return undefined;
+    const pet = input;
+    return server.run(() => petRepository.save(pet));
   };
 
-  return { ...form, isEdit: !!existing, unit, today, save };
+  return { ...form, isEdit: !!existing, unit, today, save, busy: server.busy, serverError: server.serverError };
 }

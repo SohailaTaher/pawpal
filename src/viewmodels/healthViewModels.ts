@@ -6,7 +6,7 @@ import { buildAgenda } from './agenda';
 import { careRepository } from '@/model/repositories/careRepository';
 import { healthRepository } from '@/model/repositories/healthRepository';
 import { petRepository } from '@/model/repositories/petRepository';
-import { first, rules, useDatabase, useForm, useNow, type Errors } from './shared';
+import { attempt, first, rules, useDatabase, useForm, useNow, useServerAction, type Errors } from './shared';
 
 export function useVaccinationsViewModel(petId: string) {
   const db = useDatabase();
@@ -29,7 +29,7 @@ export function useVaccinationsViewModel(petId: string) {
         dueSoon: current.filter((c) => c.status === 'due-soon').length,
         ok: current.filter((c) => c.status === 'up-to-date' || c.status === 'complete').length,
       },
-      remove: (id: string) => healthRepository.removeVaccination(id),
+      remove: (id: string) => attempt(() => healthRepository.removeVaccination(id), 'Could not delete this record. Please try again.'),
     };
   }, [db, petId]); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -40,7 +40,7 @@ export function useVisitsViewModel(petId: string) {
     () => ({
       pet: petRepository.get(petId),
       visits: healthRepository.visits(petId),
-      remove: (id: string) => healthRepository.removeVisit(id),
+      remove: (id: string) => attempt(() => healthRepository.removeVisit(id), 'Could not delete this visit. Please try again.'),
     }),
     [db, petId], // eslint-disable-line react-hooks/exhaustive-deps
   );
@@ -161,25 +161,41 @@ export function useHealthRecordFormViewModel(petId: string, type: RecordType = '
     (v) => validateRecord(type, v, today),
   );
 
-  const save = (): { ok: boolean; vaccination?: Vaccination; medication?: Medication } => {
-    let vaccination: Vaccination | undefined;
-    let medication: Medication | undefined;
-    const ok = form.submit((v) => {
-      if (type === 'vaccination') {
-        vaccination = healthRepository.saveVaccination({
+  const server = useServerAction();
+
+  /** Validates, then saves to Supabase. ok is false when the form is invalid or the server failed. */
+  const save = async (): Promise<{ ok: boolean; vaccination?: Vaccination; medication?: Medication; reminderAdded?: boolean }> => {
+    let values: RecordFormValues | undefined;
+    form.submit((v) => {
+      values = v;
+    });
+    if (!values) return { ok: false };
+    const v = values;
+
+    if (type === 'vaccination') {
+      const vaccination = await server.run(() =>
+        healthRepository.saveVaccination({
           petId,
           name: v.vaccineName.trim(),
           dateGiven: v.date,
           nextDue: v.needsBooster ? v.nextDue : undefined,
           clinic: v.clinic.trim(),
           notes: v.notes.trim(),
-        });
-        if (v.needsBooster && v.addReminder) {
-          const due = parseLocal(v.nextDue);
-          due.setHours(10, 0, 0, 0);
-          careRepository.saveReminder({ petId, title: `${v.vaccineName.trim()} booster`, category: 'vaccination', due: toISODateTime(due), recurrence: 'none', notes: `Due at ${v.clinic.trim()}` });
-        }
-      } else if (type === 'visit') {
+        }),
+      );
+      if (!vaccination) return { ok: false };
+      let reminderAdded = false;
+      if (v.needsBooster && v.addReminder) {
+        const due = parseLocal(v.nextDue);
+        due.setHours(10, 0, 0, 0);
+        careRepository.saveReminder({ petId, title: `${v.vaccineName.trim()} booster`, category: 'vaccination', due: toISODateTime(due), recurrence: 'none', notes: `Due at ${v.clinic.trim()}` });
+        reminderAdded = true;
+      }
+      return { ok: true, vaccination, reminderAdded };
+    }
+
+    if (type === 'visit') {
+      const visit = await server.run(() =>
         healthRepository.saveVisit({
           petId,
           dateTime: `${v.date}T${v.time}:00`,
@@ -188,37 +204,43 @@ export function useHealthRecordFormViewModel(petId: string, type: RecordType = '
           notes: v.notes.trim(),
           prescribed: v.prescribed.trim() || undefined,
           followUp: v.followUp || undefined,
-        });
-      } else {
-        const endDate = v.hasEndDate ? v.endDate : undefined;
-        const finished = !!endDate && endDate < today;
-        medication = healthRepository.saveMedication({
-          id: existingMed?.id,
-          petId,
-          name: v.medName.trim(),
-          dosage: v.dosage.trim(),
-          frequency: v.frequency,
-          startDate: v.date,
-          endDate,
-          nextDose: finished ? undefined : nextDoseFrom(v.date, v.time, v.frequency),
-          instructions: v.notes.trim(),
-        });
-        if (v.addMedReminder && medication.nextDose) {
-          careRepository.saveReminder({
-            petId,
-            title: `Give ${medication.name}`.slice(0, 40),
-            category: 'medication',
-            due: medication.nextDose,
-            recurrence: FREQUENCY_RECURRENCE[v.frequency],
-            notes: `${medication.dosage}${medication.instructions ? ` · ${medication.instructions}` : ''}`.slice(0, 200),
-          });
-        }
-      }
-    });
-    return { ok, vaccination, medication };
+        }),
+      );
+      return { ok: !!visit };
+    }
+
+    const endDate = v.hasEndDate ? v.endDate : undefined;
+    const finished = !!endDate && endDate < today;
+    const medication = await server.run(() =>
+      healthRepository.saveMedication({
+        id: existingMed?.id,
+        petId,
+        name: v.medName.trim(),
+        dosage: v.dosage.trim(),
+        frequency: v.frequency,
+        startDate: v.date,
+        endDate,
+        nextDose: finished ? undefined : nextDoseFrom(v.date, v.time, v.frequency),
+        instructions: v.notes.trim(),
+      }),
+    );
+    if (!medication) return { ok: false };
+    let reminderAdded = false;
+    if (v.addMedReminder && medication.nextDose) {
+      careRepository.saveReminder({
+        petId,
+        title: `Give ${medication.name}`.slice(0, 40),
+        category: 'medication',
+        due: medication.nextDose,
+        recurrence: FREQUENCY_RECURRENCE[v.frequency],
+        notes: `${medication.dosage}${medication.instructions ? ` · ${medication.instructions}` : ''}`.slice(0, 200),
+      });
+      reminderAdded = true;
+    }
+    return { ok: true, medication, reminderAdded };
   };
 
-  return { ...form, type, pet, today, save, isEdit: !!existingMed };
+  return { ...form, type, pet, today, save, isEdit: !!existingMed, busy: server.busy, serverError: server.serverError };
 }
 
 /** Resolves which pet a record is for and which record types are allowed (route params may be missing). */
@@ -252,15 +274,16 @@ export function useMedicationsViewModel(initialPetId?: string) {
       active,
       completed,
       total: all.length,
+      /** Records a dose and moves to the next one. Returns an error message, or undefined when saved. */
       giveDose(id: string) {
         const m = healthRepository.medications().find((x) => x.id === id);
-        if (!m || !m.nextDose) return;
+        if (!m || !m.nextDose) return Promise.resolve(undefined);
         const after = new Date(parseLocal(m.nextDose).getTime() + 60_000);
         const next = nextDoseFrom(m.startDate, m.nextDose.slice(11, 16), m.frequency, after);
         const ended = !!m.endDate && next.slice(0, 10) > m.endDate;
-        healthRepository.saveMedication({ ...m, nextDose: ended ? undefined : next });
+        return attempt(() => healthRepository.saveMedication({ ...m, nextDose: ended ? undefined : next }), 'Could not record this dose. Please try again.');
       },
-      remove: (id: string) => healthRepository.removeMedication(id),
+      remove: (id: string) => attempt(() => healthRepository.removeMedication(id), 'Could not delete this medication. Please try again.'),
     };
   }, [db, petFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 }
