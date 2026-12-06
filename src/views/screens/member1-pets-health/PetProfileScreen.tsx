@@ -7,12 +7,13 @@ import { formatDate, formatShortDate, formatTime } from '@/model/entities/dates'
 import { usePetProfileViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go } from '@/views/components/cards';
-import { confirmAction } from '@/views/components/confirm';
+import { confirmAction, notify } from '@/views/components/confirm';
 import { PawPrint, PetIllustration } from '@/views/components/PetIllustration';
 import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, IconBubble, InfoTile, SectionHeader, StatusPill } from '@/views/components/ui';
 import { WeightChart } from '@/views/components/WeightChart';
+import { CareVideos } from '@/views/components/CareVideos';
 import { accents, appointmentTypeMeta, careCategoryMeta, speciesMeta, type IconName } from '@/views/theme/meta';
 import { gradients } from '@/views/theme/tokens';
 import { ReminderSheet } from '@/views/screens/member2-care-community/sheets/ReminderSheet';
@@ -179,6 +180,9 @@ export default function PetProfileScreen({ id }: { id: string }) {
         </Card>
       ))}
 
+      <SectionHeader title="Care videos" />
+      <CareVideos species={pet.species} breed={pet.breed} />
+
       <SectionHeader title="Care notes" />
       <Card>
         <AppText variant="tiny">DAILY CARE</AppText>
@@ -197,9 +201,10 @@ export default function PetProfileScreen({ id }: { id: string }) {
         icon="trash-outline"
         className="mt-6"
         onPress={() =>
-          confirmAction(`Remove ${pet.name}?`, 'This deletes the pet and all of its records, reminders and appointments.', () => {
-            vm.deletePet();
-            router.back();
+          confirmAction(`Remove ${pet.name}?`, 'This deletes the pet and all of its records, reminders and appointments.', async () => {
+            const err = await vm.deletePet();
+            if (err) notify('Could not remove pet', err);
+            else router.back();
           })
         }
       />

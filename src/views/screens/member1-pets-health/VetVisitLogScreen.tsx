@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { formatDate, formatTime, monthLabel, parseLocal, relativeDay } from '@/model/entities/dates';
 import { useVisitsViewModel } from '@/viewmodels/healthViewModels';
 import { AppText } from '@/views/components/AppText';
-import { confirmAction } from '@/views/components/confirm';
+import { confirmAction, notify } from '@/views/components/confirm';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState } from '@/views/components/ui';
 import { colors } from '@/views/theme/tokens';
@@ -55,7 +55,7 @@ export default function VetVisitLogScreen({ petId }: { petId: string }) {
                   </View>
                 ) : null}
                 <View className="mt-2 flex-row justify-end">
-                  <Button title="Delete" compact variant="ghost" onPress={() => confirmAction('Delete visit?', `${v.reason} on ${formatDate(v.dateTime)}`, () => vm.remove(v.id))} />
+                  <Button title="Delete" compact variant="ghost" onPress={() => confirmAction('Delete visit?', `${v.reason} on ${formatDate(v.dateTime)}`, async () => { const err = await vm.remove(v.id); if (err) notify('Could not delete', err); })} />
                 </View>
               </Card>
             </View>

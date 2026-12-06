@@ -29,6 +29,10 @@ export class MemoryDataSource implements DataSource {
     this.commit({ ...this.db, [collection]: list.filter((x) => x.id !== id) });
   }
 
+  replace(patch: Partial<Database>): void {
+    this.commit({ ...this.db, ...patch });
+  }
+
   setOwner(owner: Owner): void {
     this.commit({ ...this.db, owner });
   }

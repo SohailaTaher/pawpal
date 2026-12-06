@@ -5,7 +5,7 @@ import type { Medication } from '@/model/entities/types';
 import { useMedicationsViewModel } from '@/viewmodels/healthViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go } from '@/views/components/cards';
-import { confirmAction } from '@/views/components/confirm';
+import { confirmAction, notify } from '@/views/components/confirm';
 import { PetAvatar } from '@/views/components/PetIllustration';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, IconBubble, SectionHeader, StatusPill } from '@/views/components/ui';
@@ -69,7 +69,10 @@ export default function MedicationsScreen({ petId }: { petId?: string }) {
   const vm = useMedicationsViewModel(petId);
   const filteredPet = vm.pets.find((p) => p.id === vm.petFilter);
   const addHref = `/health/record?type=medication${filteredPet ? `&petId=${filteredPet.id}` : ''}`;
-  const del = (m: Medication) => confirmAction(`Delete ${m.name}?`, 'This removes the medication from the record. Reminders you created stay in Reminders.', () => vm.remove(m.id));
+  const del = (m: Medication) => confirmAction(`Delete ${m.name}?`, 'This removes the medication from the record. Reminders you created stay in Reminders.', async () => {
+      const err = await vm.remove(m.id);
+      if (err) notify('Could not delete', err);
+    });
 
   return (
     <Screen
@@ -115,7 +118,10 @@ export default function MedicationsScreen({ petId }: { petId?: string }) {
               action={<Button title="Add medication" icon="add" onPress={() => go(addHref)} />}
             />
           ) : (
-            vm.active.map(({ m, petName }) => <MedCard key={m.id} m={m} petName={petName} active onGive={() => vm.giveDose(m.id)} onDelete={() => del(m)} />)
+            vm.active.map(({ m, petName }) => <MedCard key={m.id} m={m} petName={petName} active onGive={async () => {
+              const err = await vm.giveDose(m.id);
+              if (err) notify('Could not record dose', err);
+            }} onDelete={() => del(m)} />)
           )}
 
           {vm.completed.length ? (

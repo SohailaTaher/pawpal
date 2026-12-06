@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 import { usePetsViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go, tintFor } from '@/views/components/cards';
@@ -74,7 +74,14 @@ export default function MyPetsScreen() {
       </View>
 
       <View className="mt-2">
-        {vm.pets.length === 0 ? (
+        {vm.sync.error ? (
+          <EmptyState icon="cloud-offline-outline" title="Could not load your pets" message={vm.sync.error} action={<Button title="Try again" icon="refresh" onPress={vm.sync.retry} />} />
+        ) : vm.sync.loading && vm.total === 0 ? (
+          <View className="items-center py-10">
+            <ActivityIndicator />
+            <AppText variant="caption" className="mt-2">Loading your pets…</AppText>
+          </View>
+        ) : vm.pets.length === 0 ? (
           <EmptyState icon="paw" title="No pets found" message={vm.total ? 'Try a different search or filter.' : 'Add your first pet to start tracking their care.'} action={<Button title="Add a pet" icon="add" onPress={() => go('/pet/form')} />} />
         ) : (
           vm.pets.map(({ pet, age, weight, level, next }, i) => (

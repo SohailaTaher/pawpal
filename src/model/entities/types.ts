@@ -39,6 +39,8 @@ export interface Pet {
   allergies: string[];
   healthNotes: string;
   careInstructions: string;
+  /** Public URL of the pet's photo in Supabase Storage (set by the camera feature). */
+  photoUrl?: string;
 }
 
 export interface WeightEntry {

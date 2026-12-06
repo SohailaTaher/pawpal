@@ -8,6 +8,7 @@ import { go } from '@/views/components/cards';
 import { notify } from '@/views/components/confirm';
 import { ChipSelect, DateField, FormSection, PetPicker, SwitchRow, TextField, TimeField } from '@/views/components/forms';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { ServerError } from '@/views/components/ServerError';
 import { Button, EmptyState, IconBubble } from '@/views/components/ui';
 import { accents, frequencyLabel, type Accent, type IconName } from '@/views/theme/meta';
 
@@ -72,8 +73,8 @@ function RecordForm({ petId, type, medicationId }: { petId: string; type: Record
   const v = vm.values;
   const e = vm.errors;
 
-  const onSave = () => {
-    const res = vm.save();
+  const onSave = async () => {
+    const res = await vm.save();
     if (!res.ok) return;
     const name = vm.pet?.name ?? 'your pet';
     const message =
@@ -81,7 +82,7 @@ function RecordForm({ petId, type, medicationId }: { petId: string; type: Record
         ? `${v.vaccineName.trim()} recorded for ${name}.${res.vaccination?.nextDue ? ` Next dose due ${formatDate(res.vaccination.nextDue)}.` : ''}`
         : type === 'visit'
           ? `Vet visit on ${formatDate(v.date)} saved for ${name}.`
-          : `${v.medName.trim()} ${vm.isEdit ? 'updated' : 'added'} for ${name}.${v.addMedReminder && res.medication?.nextDose ? ' A reminder was added.' : ''}`;
+          : `${v.medName.trim()} ${vm.isEdit ? 'updated' : 'added'} for ${name}.${res.reminderAdded ? ' A reminder was added.' : ''}`;
     notify('Saved', message);
     if (router.canGoBack()) router.back();
     else router.replace(`/health/centre?petId=${petId}`);
@@ -155,7 +156,8 @@ function RecordForm({ petId, type, medicationId }: { petId: string; type: Record
           </FormSection>
         </>
       )}
-      <Button title={type === 'medication' && vm.isEdit ? 'Save changes' : 'Save record'} icon="checkmark" onPress={onSave} />
+      <ServerError message={vm.serverError} />
+      <Button title={vm.busy ? 'Saving…' : type === 'medication' && vm.isEdit ? 'Save changes' : 'Save record'} icon="checkmark" onPress={onSave} disabled={vm.busy} />
       {vm.hasErrors ? <AppText variant="caption" className="mt-2 text-center text-coral-dark">Please fix the highlighted fields.</AppText> : null}
       <AppText variant="tiny" className="mt-2 text-center">Fields marked * are required.</AppText>
     </View>

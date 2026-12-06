@@ -4,6 +4,7 @@ import { useHealthRecordFormViewModel } from '@/viewmodels/healthViewModels';
 import { AppText } from '@/views/components/AppText';
 import { DateField, FormSection, SwitchRow, TextField, TimeField } from '@/views/components/forms';
 import { Sheet } from '@/views/components/Sheet';
+import { ServerError } from '@/views/components/ServerError';
 import { Button } from '@/views/components/ui';
 
 export interface RecordSheetResult {
@@ -33,14 +34,14 @@ export function HealthRecordSheet({
     if (prefill?.clinic) set('clinic', prefill.clinic);
   }, [prefill?.vaccineName, prefill?.clinic, set]);
 
-  const onSave = () => {
-    const res = vm.save();
+  const onSave = async () => {
+    const res = await vm.save();
     if (!res.ok) return;
     if (type === 'vaccination') {
       const vac = res.vaccination!;
       onSaved({
         message: vac.nextDue
-          ? `${vac.name} recorded. Next dose due ${formatDate(vac.nextDue)}${v.addReminder ? ' — a reminder was added.' : '.'}`
+          ? `${vac.name} recorded. Next dose due ${formatDate(vac.nextDue)}${!v.addReminder ? '.' : res.reminderAdded ? ' — a reminder was added.' : ' — but the reminder could not be added.'}`
           : `${vac.name} recorded.`,
       });
     } else {
@@ -61,7 +62,12 @@ export function HealthRecordSheet({
       title={type === 'vaccination' ? 'Record vaccination' : 'Log a vet visit'}
       subtitle={vm.pet?.name}
       onClose={onClose}
-      footer={<Button title={type === 'vaccination' ? 'Save vaccination' : 'Save visit'} icon="checkmark" onPress={onSave} />}
+      footer={
+        <>
+          <ServerError message={vm.serverError} />
+          <Button title={vm.busy ? 'Saving…' : type === 'vaccination' ? 'Save vaccination' : 'Save visit'} icon="checkmark" onPress={onSave} disabled={vm.busy} />
+        </>
+      }
     >
       {type === 'vaccination' ? (
         <FormSection>

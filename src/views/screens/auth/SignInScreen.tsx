@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSignInViewModel } from '@/viewmodels/authViewModels';
 import { AppText } from '@/views/components/AppText';
 import { TextField } from '@/views/components/forms';
+import { ServerError } from '@/views/components/ServerError';
 import { Button } from '@/views/components/ui';
 import { colors, shadow } from '@/views/theme/tokens';
 import { AuthHero } from './AuthHero';
@@ -43,7 +44,8 @@ export default function SignInScreen() {
               }
             />
             <View className="h-2" />
-            <Button title="Sign in" icon="log-in-outline" onPress={vm.signIn} />
+            <ServerError message={vm.serverError} />
+            <Button title={vm.busy ? 'Signing in…' : 'Sign in'} icon="log-in-outline" disabled={vm.busy} onPress={vm.signIn} />
             <View className="mt-4 flex-row items-center justify-center">
               <AppText variant="body">New to PawPal? </AppText>
               <Pressable onPress={() => router.push('/sign-up')} hitSlop={8} accessibilityRole="link">

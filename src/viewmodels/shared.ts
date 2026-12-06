@@ -1,5 +1,7 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
 import { dataSource } from '@/model/datasource/MemoryDataSource';
+import { userDataSync } from '@/model/datasource/userDataSync';
+import { friendlyError } from '@/model/entities/errors';
 
 export function useDatabase() {
   return useSyncExternalStore(dataSource.subscribe, dataSource.snapshot, dataSource.snapshot);
@@ -39,3 +41,43 @@ export const rules = {
 };
 
 export const first = (...messages: (string | undefined)[]) => messages.find(Boolean);
+
+/** Runs a server request with a busy flag and a user-friendly error message. Returns the result, or undefined on error. */
+export function useServerAction() {
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState<string>();
+  const run = async <R>(action: () => Promise<R>): Promise<R | undefined> => {
+    if (busy) return undefined;
+    setBusy(true);
+    setServerError(undefined);
+    try {
+      return await action();
+    } catch (e) {
+      setServerError(friendlyError(e));
+      return undefined;
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, serverError, run, clearError: () => setServerError(undefined) };
+}
+
+/** Runs a one-off server action (e.g. delete) and returns an error message, or undefined if it worked. */
+export async function attempt(action: () => Promise<unknown>, fallback?: string): Promise<string | undefined> {
+  try {
+    await action();
+    return undefined;
+  } catch (e) {
+    return friendlyError(e, fallback);
+  }
+}
+
+/** Whether the user's records have been loaded from Supabase. */
+export function useSyncStatus() {
+  const s = useSyncExternalStore(userDataSync.subscribe, userDataSync.get, userDataSync.get);
+  return {
+    loading: s.status === 'loading' || s.status === 'idle',
+    error: s.status === 'error' ? friendlyError(s.error, 'Could not load your pets. Please try again.') : undefined,
+    retry: () => s.userId && userDataSync.load(s.userId, true),
+  };
+}

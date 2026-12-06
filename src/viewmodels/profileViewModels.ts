@@ -2,8 +2,7 @@ import { useMemo } from 'react';
 import type { OwnerPreferences } from '@/model/entities/types';
 import { authRepository } from '@/model/repositories/authRepository';
 import { ownerRepository } from '@/model/repositories/ownerRepository';
-import { authRules } from './authViewModels';
-import { first, rules, useDatabase, useForm, type Errors } from './shared';
+import { attempt, first, rules, useDatabase, useForm, useServerAction, type Errors } from './shared';
 
 export interface ProfileFormValues {
   name: string;
@@ -15,7 +14,6 @@ export interface ProfileFormValues {
 export function validateProfile(v: ProfileFormValues): Errors<ProfileFormValues> {
   return {
     name: first(rules.required(v.name, 'Name'), rules.minLength(v.name, 2, 'Name'), rules.maxLength(v.name, 40, 'Name')),
-    email: authRules.email(v.email),
     phone: v.phone.trim() ? rules.phone(v.phone) : 'Phone number is required.',
     city: first(rules.required(v.city, 'City / area'), rules.maxLength(v.city, 60, 'City / area')),
   };
@@ -40,9 +38,9 @@ export function useProfileViewModel() {
     [db],
   );
 
+  const server = useServerAction();
+  // Email is the sign-in address (managed by Supabase Auth), so it is shown but not edited here.
   const dirty =
-    form.values.name !== owner.name ||
-    form.values.email !== owner.email ||
     form.values.phone !== owner.phone ||
     form.values.city !== owner.city;
 
@@ -52,13 +50,26 @@ export function useProfileViewModel() {
     prefs: owner.preferences,
     stats,
     dirty,
-    save: () =>
-      form.submit((v) =>
-        ownerRepository.update({ name: v.name.trim(), email: v.email.trim().toLowerCase(), phone: v.phone.trim(), city: v.city.trim() }),
-      ),
+    busy: server.busy,
+    serverError: server.serverError,
+    /** Validates, then saves to the profiles table. Resolves true when saved. */
+    save: async (): Promise<boolean> => {
+      let values: ProfileFormValues | undefined;
+      form.submit((v) => {
+        values = v;
+      });
+      if (!values) return false;
+      const v = values;
+      const saved = await server.run(async () => {
+        await ownerRepository.update({ name: v.name.trim(), phone: v.phone.trim(), city: v.city.trim() });
+        return true;
+      });
+      return !!saved;
+    },
     reset: () => form.setValues({ name: owner.name, email: owner.email, phone: owner.phone, city: owner.city }),
+    /** Returns an error message, or undefined when saved. */
     setPreference: <K extends keyof OwnerPreferences>(key: K, value: OwnerPreferences[K]) =>
-      ownerRepository.updatePreferences({ [key]: value } as Partial<OwnerPreferences>),
-    signOut: () => authRepository.signOut(),
+      attempt(() => ownerRepository.updatePreferences({ [key]: value } as Partial<OwnerPreferences>), 'Could not save this setting. Please try again.'),
+    signOut: () => attempt(() => authRepository.signOut(), 'Could not sign out. Please try again.'),
   };
 }
