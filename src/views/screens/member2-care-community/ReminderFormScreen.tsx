@@ -4,7 +4,8 @@ import type { CareCategory } from '@/model/entities/types';
 import { useReminderFormViewModel } from '@/viewmodels/careViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go } from '@/views/components/cards';
-import { confirmAction } from '@/views/components/confirm';
+import { confirmAction, notify } from '@/views/components/confirm';
+import { ServerError } from '@/views/components/ServerError';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, EmptyState } from '@/views/components/ui';
 import { ReminderFormFields } from './forms/ReminderFormFields';
@@ -35,7 +36,15 @@ export default function ReminderFormScreen({ id, petId, category }: { id?: strin
       header={<ScreenHeader title={title} subtitle={vm.isEdit ? (vm.completed ? 'Completed' : 'Scheduled') : 'Feeding, medication & daily care'} />}
       footer={
         <View>
-          <Button title={vm.isEdit ? 'Save changes' : 'Save reminder'} icon="checkmark" onPress={() => vm.save() && close()} />
+          <ServerError message={vm.serverError} />
+          <Button
+            title={vm.busy ? 'Saving…' : vm.isEdit ? 'Save changes' : 'Save reminder'}
+            icon="checkmark"
+            disabled={vm.busy}
+            onPress={async () => {
+              if (await vm.save()) close();
+            }}
+          />
           {vm.hasErrors ? <AppText variant="caption" className="mt-1.5 text-center text-coral-dark">Please fix the highlighted fields.</AppText> : null}
         </View>
       }
@@ -49,9 +58,10 @@ export default function ReminderFormScreen({ id, petId, category }: { id?: strin
             variant="secondary"
             icon={vm.completed ? 'refresh' : 'checkmark-done'}
             className="w-[48.5%]"
-            onPress={() => {
-              vm.toggleComplete();
-              close();
+            onPress={async () => {
+              const err = await vm.toggleComplete();
+              if (err) notify('Could not update reminder', err);
+              else close();
             }}
           />
           <Button
@@ -61,9 +71,10 @@ export default function ReminderFormScreen({ id, petId, category }: { id?: strin
             icon="trash-outline"
             className="w-[48.5%]"
             onPress={() =>
-              confirmAction('Delete reminder?', vm.values.title, () => {
-                vm.remove();
-                close();
+              confirmAction('Delete reminder?', vm.values.title, async () => {
+                const err = await vm.remove();
+                if (err) notify('Could not delete', err);
+                else close();
               })
             }
           />

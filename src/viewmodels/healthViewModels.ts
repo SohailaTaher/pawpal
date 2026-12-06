@@ -188,8 +188,10 @@ export function useHealthRecordFormViewModel(petId: string, type: RecordType = '
       if (v.needsBooster && v.addReminder) {
         const due = parseLocal(v.nextDue);
         due.setHours(10, 0, 0, 0);
-        careRepository.saveReminder({ petId, title: `${v.vaccineName.trim()} booster`, category: 'vaccination', due: toISODateTime(due), recurrence: 'none', notes: `Due at ${v.clinic.trim()}` });
-        reminderAdded = true;
+        // The vaccination is already saved, so a failed reminder is reported but does not undo it.
+        reminderAdded = !(await attempt(() =>
+          careRepository.saveReminder({ petId, title: `${v.vaccineName.trim()} booster`, category: 'vaccination', due: toISODateTime(due), recurrence: 'none', notes: `Due at ${v.clinic.trim()}` }),
+        ));
       }
       return { ok: true, vaccination, reminderAdded };
     }
@@ -226,16 +228,16 @@ export function useHealthRecordFormViewModel(petId: string, type: RecordType = '
     );
     if (!medication) return { ok: false };
     let reminderAdded = false;
-    if (v.addMedReminder && medication.nextDose) {
-      careRepository.saveReminder({
+    const firstDose = medication.nextDose;
+    if (v.addMedReminder && firstDose) {
+      reminderAdded = !(await attempt(() => careRepository.saveReminder({
         petId,
         title: `Give ${medication.name}`.slice(0, 40),
         category: 'medication',
-        due: medication.nextDose,
+        due: firstDose,
         recurrence: FREQUENCY_RECURRENCE[v.frequency],
         notes: `${medication.dosage}${medication.instructions ? ` · ${medication.instructions}` : ''}`.slice(0, 200),
-      });
-      reminderAdded = true;
+      })));
     }
     return { ok: true, medication, reminderAdded };
   };

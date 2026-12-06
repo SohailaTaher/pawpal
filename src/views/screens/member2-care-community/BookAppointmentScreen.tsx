@@ -9,6 +9,7 @@ import { go } from '@/views/components/cards';
 import { confirmAction, notify } from '@/views/components/confirm';
 import { ChipSelect, DateField, FieldError, FieldLabel, FormSection, PetPicker, SwitchRow, TextField, TimeField } from '@/views/components/forms';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
+import { ServerError } from '@/views/components/ServerError';
 import { Button, Card, EmptyState, IconBubble, SectionHeader } from '@/views/components/ui';
 import { accents, appointmentTypeMeta, serviceCategoryMeta } from '@/views/theme/meta';
 import { colors } from '@/views/theme/tokens';
@@ -29,10 +30,11 @@ export default function BookAppointmentScreen({ serviceId, petId }: { serviceId?
     );
   }
 
-  const onBook = () => {
-    const res = vm.book();
+  const onBook = async () => {
+    const res = await vm.book();
     if (!res) return;
-    notify('Appointment booked', `${res.petName} is booked at ${res.clinic} on ${formatShortDate(res.when)} at ${formatTime(res.when)}.`);
+    const reminderNote = v.addReminder && !res.reminderAdded ? ' The reminder could not be added.' : '';
+    notify('Appointment booked', `${res.petName} is booked at ${res.clinic} on ${formatShortDate(res.when)} at ${formatTime(res.when)}.${reminderNote}`);
     if (router.canGoBack()) router.back();
   };
 
@@ -41,7 +43,8 @@ export default function BookAppointmentScreen({ serviceId, petId }: { serviceId?
       header={<ScreenHeader title="Book appointment" subtitle={vm.selectedClinic?.name ?? 'Vets & grooming'} />}
       footer={
         <View>
-          <Button title="Book appointment" icon="calendar" onPress={onBook} />
+          <ServerError message={vm.serverError} />
+          <Button title={vm.busy ? 'Booking…' : 'Book appointment'} icon="calendar" onPress={onBook} disabled={vm.busy} />
           {vm.hasErrors ? <AppText variant="caption" className="mt-1.5 text-center text-coral-dark">Please fix the highlighted fields.</AppText> : null}
         </View>
       }
@@ -141,7 +144,10 @@ export default function BookAppointmentScreen({ serviceId, petId }: { serviceId?
               <AppText variant="caption">{formatShortDate(a.dateTime)} · {formatTime(a.dateTime)}</AppText>
             </View>
             <Pressable
-              onPress={() => confirmAction('Cancel appointment?', `${petName} at ${a.clinicName}`, () => vm.cancel(a.id), 'Cancel appointment')}
+              onPress={() => confirmAction('Cancel appointment?', `${petName} at ${a.clinicName}`, async () => {
+                const err = await vm.cancel(a.id);
+                if (err) notify('Could not cancel', err);
+              }, 'Cancel appointment')}
               accessibilityRole="button"
               accessibilityLabel={`Cancel ${petName}'s appointment`}
               hitSlop={8}

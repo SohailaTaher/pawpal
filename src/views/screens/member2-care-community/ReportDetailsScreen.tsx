@@ -94,7 +94,10 @@ export default function ReportDetailsScreen({ id }: { id: string }) {
             title={r.resolved ? 'Reopen report' : lost ? 'My pet is home' : 'Owner found'}
             icon={r.resolved ? 'refresh' : 'heart'}
             variant={r.resolved ? 'secondary' : 'primary'}
-            onPress={() => vm.setResolved(!r.resolved)}
+            onPress={async () => {
+              const err = await vm.setResolved(!r.resolved);
+              if (err) notify('Could not update report', err);
+            }}
           />
           <Button
             title="Delete report"
@@ -102,9 +105,10 @@ export default function ReportDetailsScreen({ id }: { id: string }) {
             variant="danger"
             className="mt-2"
             onPress={() =>
-              confirmAction('Delete this report?', 'It will be removed from the Lost & Found feed.', () => {
-                vm.remove();
-                if (router.canGoBack()) router.back();
+              confirmAction('Delete this report?', 'It will be removed from the Lost & Found feed.', async () => {
+                const err = await vm.remove();
+                if (err) notify('Could not delete', err);
+                else if (router.canGoBack()) router.back();
                 else router.replace('/lost-found');
               })
             }

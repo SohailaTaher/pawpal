@@ -4,7 +4,7 @@ import { reminderBucket, type ReminderBucket } from '@/model/entities/rules';
 import type { AppointmentType, CareCategory, Recurrence, ServiceCategory } from '@/model/entities/types';
 import { careRepository } from '@/model/repositories/careRepository';
 import { exploreRepository } from '@/model/repositories/exploreRepository';
-import { first, rules, useDatabase, useForm, useNow, type Errors } from './shared';
+import { attempt, first, rules, useDatabase, useForm, useNow, useServerAction, type Errors } from './shared';
 
 export type CareTab = ReminderBucket;
 
@@ -40,8 +40,9 @@ export function useRemindersViewModel(initialTab: CareTab = 'today') {
       counts,
       list,
       progress: { done: doneToday, total: todayAll.length },
-      complete: (id: string) => careRepository.complete(id),
-      reopen: (id: string) => careRepository.reopen(id),
+      /** Each returns an error message, or undefined when it worked. */
+      complete: (id: string) => attempt(() => careRepository.complete(id), 'Could not update this reminder. Please try again.'),
+      reopen: (id: string) => attempt(() => careRepository.reopen(id), 'Could not update this reminder. Please try again.'),
     };
   }, [db, tab, petFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 }
@@ -118,14 +119,25 @@ export function useReminderFormViewModel(params: { id?: string; petId?: string; 
     if (!form.values.title.trim() || Object.values(DEFAULT_TITLES).includes(form.values.title)) form.set('title', DEFAULT_TITLES[c]);
   };
 
+  const server = useServerAction();
+
   return {
     ...form,
+    busy: server.busy,
+    serverError: server.serverError,
     setCategory,
     pets: db.pets,
     isEdit: !!existing,
     completed: existing?.completed ?? false,
-    save: () =>
-      form.submit((v) =>
+    /** Validates, then saves to Supabase. Resolves true when saved. */
+    save: async (): Promise<boolean> => {
+      let values: ReminderFormValues | undefined;
+      form.submit((v) => {
+        values = v;
+      });
+      if (!values) return false;
+      const v = values;
+      const saved = await server.run(() =>
         careRepository.saveReminder({
           id: existing?.id,
           completed: existing?.completed,
@@ -136,9 +148,11 @@ export function useReminderFormViewModel(params: { id?: string; petId?: string; 
           recurrence: v.recurrence,
           notes: v.notes.trim(),
         }),
-      ),
-    remove: () => existing && careRepository.removeReminder(existing.id),
-    toggleComplete: () => existing && (existing.completed ? careRepository.reopen(existing.id) : careRepository.complete(existing.id)),
+      );
+      return !!saved;
+    },
+    remove: () => attempt(async () => existing && careRepository.removeReminder(existing.id), 'Could not delete this reminder. Please try again.'),
+    toggleComplete: () => attempt(async () => existing && (existing.completed ? careRepository.reopen(existing.id) : careRepository.complete(existing.id)), 'Could not update this reminder. Please try again.'),
   };
 }
 
@@ -215,33 +229,45 @@ export function useAppointmentFormViewModel(params: { serviceId?: string; petId?
 
   const selectedClinic = clinics.find((c) => c.id === form.values.serviceId);
 
-  const book = () => {
-    let booked: { petName: string; clinic: string; when: string } | undefined;
+  const server = useServerAction();
+
+  /** Validates, then saves the appointment (and optional reminder) to Supabase. */
+  const book = async (): Promise<{ petName: string; clinic: string; when: string; reminderAdded: boolean } | undefined> => {
+    let values: AppointmentFormValues | undefined;
     form.submit((v) => {
+      values = v;
+    });
+    if (!values) return undefined;
+    const v = values;
+    {
       const clinicName = v.serviceId === 'other' ? v.otherClinic.trim() : (clinics.find((c) => c.id === v.serviceId)?.name ?? '');
       const dateTime = `${v.date}T${v.time}:00`;
-      careRepository.saveAppointment({
-        petId: v.petId,
-        type: v.type,
-        dateTime,
-        clinicName,
-        serviceId: v.serviceId === 'other' ? undefined : v.serviceId,
-        notes: v.notes.trim(),
-      });
+      const appointment = await server.run(() =>
+        careRepository.saveAppointment({
+          petId: v.petId,
+          type: v.type,
+          dateTime,
+          clinicName,
+          serviceId: v.serviceId === 'other' ? undefined : v.serviceId,
+          notes: v.notes.trim(),
+        }),
+      );
+      if (!appointment) return undefined;
+      let reminderAdded = false;
       if (v.addReminder) {
         const due = new Date(parseLocal(dateTime).getTime() - 60 * 60 * 1000);
-        careRepository.saveReminder({
+        // The appointment is already booked, so a failed reminder is reported but does not undo it.
+        reminderAdded = !(await attempt(() => careRepository.saveReminder({
           petId: v.petId,
           title: `Vet: ${clinicName}`.slice(0, 40),
           category: v.type === 'grooming' ? 'grooming' : v.type === 'vaccination' ? 'vaccination' : 'vet',
           due: toISODateTime(due < now ? parseLocal(dateTime) : due),
           recurrence: 'none',
           notes: `Appointment at ${v.time}${v.notes.trim() ? ` · ${v.notes.trim()}` : ''}`.slice(0, 200),
-        });
+        })));
       }
-      booked = { petName: db.pets.find((p) => p.id === v.petId)?.name ?? 'Your pet', clinic: clinicName, when: dateTime };
-    });
-    return booked;
+      return { petName: db.pets.find((p) => p.id === v.petId)?.name ?? 'Your pet', clinic: clinicName, when: dateTime, reminderAdded };
+    }
   };
 
   return {
@@ -251,6 +277,8 @@ export function useAppointmentFormViewModel(params: { serviceId?: string; petId?
     selectedClinic,
     upcoming,
     book,
-    cancel: (id: string) => careRepository.setAppointmentStatus(id, 'cancelled'),
+    busy: server.busy,
+    serverError: server.serverError,
+    cancel: (id: string) => attempt(() => careRepository.setAppointmentStatus(id, 'cancelled'), 'Could not cancel this appointment. Please try again.'),
   };
 }

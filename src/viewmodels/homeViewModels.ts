@@ -4,7 +4,7 @@ import { wellnessLevel } from '@/model/entities/rules';
 import { careRepository } from '@/model/repositories/careRepository';
 import { petRepository } from '@/model/repositories/petRepository';
 import { buildAgenda } from './agenda';
-import { useDatabase, useNow } from './shared';
+import { attempt, useDatabase, useNow } from './shared';
 
 export function useHomeViewModel() {
   const db = useDatabase();
@@ -40,7 +40,7 @@ export function useHomeViewModel() {
       progress: { done: todays.filter((r) => r.completed).length, total: todays.length },
       appointments,
       openReports: db.reports.filter((r) => !r.resolved).length,
-      completeReminder: (id: string) => careRepository.complete(id),
+      completeReminder: (id: string) => attempt(() => careRepository.complete(id), 'Could not update this reminder. Please try again.'),
     };
   }, [db]); // eslint-disable-line react-hooks/exhaustive-deps
 }

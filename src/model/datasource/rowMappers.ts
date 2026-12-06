@@ -3,7 +3,7 @@
  * (camelCase, local date-times). Pure functions, so they can be unit-tested.
  */
 import { parseLocal, toISODateTime } from '../entities/dates';
-import type { Medication, Owner, OwnerPreferences, Pet, Vaccination, VetVisit, WeightEntry } from '../entities/types';
+import type { Appointment, LostFoundReport, Medication, Owner, OwnerPreferences, Pet, Reminder, Vaccination, VetVisit, WeightEntry } from '../entities/types';
 
 type Row = Record<string, any>;
 
@@ -118,6 +118,91 @@ export const medicationToRow = (m: Omit<Medication, 'id'>): Row => ({
   end_date: m.endDate ?? null,
   next_dose: m.nextDose ? localToTimestamp(m.nextDose) : null,
   instructions: m.instructions,
+});
+
+export const rowToReminder = (r: Row): Reminder => ({
+  id: r.id,
+  petId: r.pet_id,
+  title: r.title,
+  category: r.category,
+  due: timestampToLocal(r.due),
+  recurrence: r.recurrence,
+  notes: r.notes ?? '',
+  completed: !!r.completed,
+  completedAt: r.completed_at ? timestampToLocal(r.completed_at) : undefined,
+});
+
+export const reminderToRow = (r: Omit<Reminder, 'id'>, userId: string): Row => ({
+  user_id: userId,
+  pet_id: r.petId,
+  title: r.title,
+  category: r.category,
+  due: localToTimestamp(r.due),
+  recurrence: r.recurrence,
+  notes: r.notes,
+  completed: r.completed,
+  completed_at: r.completedAt ? localToTimestamp(r.completedAt) : null,
+});
+
+export const rowToAppointment = (r: Row): Appointment => ({
+  id: r.id,
+  petId: r.pet_id,
+  type: r.type,
+  dateTime: timestampToLocal(r.date_time),
+  clinicName: r.clinic_name,
+  serviceId: orUndefined(r.service_id),
+  notes: r.notes ?? '',
+  status: r.status,
+});
+
+export const appointmentToRow = (a: Omit<Appointment, 'id'>): Row => ({
+  pet_id: a.petId,
+  type: a.type,
+  date_time: localToTimestamp(a.dateTime),
+  clinic_name: a.clinicName,
+  service_id: a.serviceId ?? null,
+  notes: a.notes,
+  status: a.status,
+});
+
+/** isMine is worked out from the signed-in user's id; it is not a column. */
+export const rowToReport = (r: Row, userId: string | undefined): LostFoundReport => ({
+  id: r.id,
+  type: r.type,
+  petName: orUndefined(r.pet_name),
+  species: r.species,
+  breed: orUndefined(r.breed),
+  colour: r.colour,
+  furHex: r.fur_hex,
+  lastSeenArea: r.last_seen_area,
+  lat: orUndefined(r.lat),
+  lng: orUndefined(r.lng),
+  seenDate: r.seen_date,
+  description: r.description,
+  contactName: r.contact_name,
+  contactPhone: r.contact_phone,
+  photoUrl: orUndefined(r.photo_url),
+  reportedAt: timestampToLocal(r.reported_at),
+  resolved: !!r.resolved,
+  isMine: !!userId && r.author_id === userId,
+});
+
+export const reportToRow = (r: Omit<LostFoundReport, 'id' | 'reportedAt' | 'resolved' | 'isMine'>, userId: string): Row => ({
+  author_id: userId,
+  type: r.type,
+  pet_name: r.petName ?? null,
+  species: r.species,
+  breed: r.breed ?? null,
+  colour: r.colour,
+  fur_hex: r.furHex,
+  last_seen_area: r.lastSeenArea,
+  lat: r.lat ?? null,
+  lng: r.lng ?? null,
+  seen_date: r.seenDate,
+  description: r.description,
+  contact_name: r.contactName,
+  contact_phone: r.contactPhone,
+  photo_url: r.photoUrl ?? null,
 });
 
 const DEFAULT_PREFERENCES: OwnerPreferences = { weightUnit: 'kg', reminderLeadMinutes: 30, dailySummary: true, showPhoneOnReports: true, shareApproxLocation: true };
