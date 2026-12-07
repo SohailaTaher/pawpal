@@ -27,9 +27,16 @@ export function addDays(d: Date, days: number): Date {
   return r;
 }
 
+/**
+ * Same day N months later. If that month is shorter (e.g. 31 Jan + 1 month), use its last day
+ * (28/29 Feb) instead of letting JavaScript roll over into the following month (3 Mar).
+ */
 export function addMonths(d: Date, months: number): Date {
   const r = new Date(d);
+  r.setDate(1);
   r.setMonth(r.getMonth() + months);
+  const lastDay = new Date(r.getFullYear(), r.getMonth() + 1, 0).getDate();
+  r.setDate(Math.min(d.getDate(), lastDay));
   return r;
 }
 
