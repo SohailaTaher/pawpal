@@ -11,7 +11,7 @@ import { PawPrint, PetAvatar } from '@/views/components/PetIllustration';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, SampleNotice, SectionHeader } from '@/views/components/ui';
 import { speciesMeta, type IconName } from '@/views/theme/meta';
-import { reportPhotos } from '@/views/theme/petPhotos';
+import { reportPhotoOf } from '@/views/theme/petPhotos';
 import { colors, shadow } from '@/views/theme/tokens';
 
 const reportTitle = (r: LostFoundReport) => (r.petName && r.petName !== 'Unknown' ? r.petName : `Unknown ${speciesMeta[r.species].label.toLowerCase()}`);
@@ -52,7 +52,7 @@ export default function ReportDetailsScreen({ id }: { id: string }) {
         <View className="absolute left-4 top-4"><PawPrint size={36} color={accent} opacity={0.15} /></View>
         <View className="absolute bottom-3 right-6"><PawPrint size={48} color={accent} opacity={0.12} /></View>
         <View style={[{ borderRadius: 34, borderWidth: 4, borderColor: '#fff' }, shadow.card]}>
-          <PetAvatar species={r.species} fur={r.furHex} size={150} radius={30} bg="#fff" photo={reportPhotos[r.id]} />
+          <PetAvatar species={r.species} fur={r.furHex} size={150} radius={30} bg="#fff" photo={reportPhotoOf(r)} />
         </View>
         <View className="mt-3 rounded-pill px-3 py-1" style={{ backgroundColor: r.resolved ? colors.sage : lost ? colors.coral : colors.sage }}>
           <AppText variant="tiny" style={{ color: colors.ink }}>{r.resolved ? 'REUNITED' : lost ? 'LOST' : 'FOUND'}</AppText>
@@ -70,6 +70,19 @@ export default function ReportDetailsScreen({ id }: { id: string }) {
 
       <Card className="mt-4">
         <InfoRow icon="location-outline" label={lost ? 'LAST SEEN' : 'FOUND AT'} value={r.lastSeenArea} />
+        {vm.hasLocation ? (
+          <Button
+            title="Open in Maps"
+            icon="map-outline"
+            compact
+            variant="secondary"
+            className="mb-2"
+            onPress={async () => {
+              const err = await vm.openInMaps();
+              if (err) notify('Could not open Maps', err);
+            }}
+          />
+        ) : null}
         <InfoRow icon="calendar-outline" label="DATE" value={`${formatShortDate(r.seenDate)} · ${relativeDay(r.seenDate).toLowerCase()}`} />
         <InfoRow icon="color-palette-outline" label="COLOUR & MARKINGS" value={r.colour} />
       </Card>
@@ -129,7 +142,7 @@ export default function ReportDetailsScreen({ id }: { id: string }) {
       ) : (
         vm.matches.map((m) => (
           <Pressable key={m.id} onPress={() => router.push(`/report/${m.id}`)} accessibilityRole="button" accessibilityLabel={`${reportTitle(m)}, ${m.lastSeenArea}`} className="mb-2.5 flex-row items-center rounded-2xl bg-white p-3 active:opacity-80" style={shadow.soft}>
-            <PetAvatar species={m.species} fur={m.furHex} size={52} radius={16} bg={m.type === 'lost' ? colors.blushLight : colors.sageLight} photo={reportPhotos[m.id]} />
+            <PetAvatar species={m.species} fur={m.furHex} size={52} radius={16} bg={m.type === 'lost' ? colors.blushLight : colors.sageLight} photo={reportPhotoOf(m)} />
             <View className="ml-3 flex-1">
               <AppText variant="label" numberOfLines={1}>{reportTitle(m)}</AppText>
               <AppText variant="caption" numberOfLines={1}>{m.colour} · {m.lastSeenArea}</AppText>

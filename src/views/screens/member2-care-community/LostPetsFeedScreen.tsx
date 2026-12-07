@@ -9,9 +9,11 @@ import { notify } from '@/views/components/confirm';
 import { SwitchRow } from '@/views/components/forms';
 import { PetAvatar } from '@/views/components/PetIllustration';
 import { Screen, TabTitle } from '@/views/components/Screen';
-import { Button, Chip, EmptyState, SearchBar } from '@/views/components/ui';
+import { Button, Chip, EmptyState, SearchBar, SectionHeader } from '@/views/components/ui';
+import { VideoList } from '@/views/components/CareVideos';
+import { useLostPetTipsViewModel } from '@/viewmodels/videoViewModels';
 import { speciesMeta } from '@/views/theme/meta';
-import { reportPhotos } from '@/views/theme/petPhotos';
+import { reportPhotoOf } from '@/views/theme/petPhotos';
 import { colors, shadow } from '@/views/theme/tokens';
 
 function ReportBadge({ r }: { r: LostFoundReport }) {
@@ -25,6 +27,7 @@ function ReportBadge({ r }: { r: LostFoundReport }) {
 
 export default function LostPetsFeedScreen() {
   const vm = useLostFoundViewModel();
+  const tips = useLostPetTipsViewModel(vm.filter === 'found' ? 'found' : 'lost', vm.species === 'all' ? undefined : vm.species);
   return (
     <Screen tabScreen>
       <TabTitle title="Lost & Found" subtitle="Help reunite pets in your area" right={<Button title="Report" icon="megaphone" compact onPress={() => go('/report/new')} />} />
@@ -57,6 +60,15 @@ export default function LostPetsFeedScreen() {
           <Chip key={s} label={speciesMeta[s].plural} selected={vm.species === s} onPress={() => vm.setSpecies(s)} />
         ))}
       </ScrollView>
+      <View className="mt-1 flex-row items-center">
+        <Chip label={vm.locating ? 'Locating…' : 'Nearest first'} selected={vm.nearMe} onPress={vm.toggleNearMe} />
+      </View>
+      {vm.locationError ? (
+        <View accessibilityRole="alert" className="mb-1">
+          <AppText variant="caption" style={{ color: colors.coralDark }}>{vm.locationError.text}</AppText>
+          {vm.locationError.openSettings ? <Button title="Open Settings" compact variant="ghost" onPress={vm.openSettings} /> : null}
+        </View>
+      ) : null}
       <SwitchRow label="Show reunited pets" value={vm.showResolved} onChange={vm.setShowResolved} />
 
       {vm.reports.length === 0 ? (
@@ -75,7 +87,7 @@ export default function LostPetsFeedScreen() {
                 accessibilityLabel={`${r.type} ${speciesMeta[r.species].label}, ${r.lastSeenArea}. ${open ? 'Collapse' : 'Show details'}`}
                 className="flex-row active:opacity-90"
               >
-                <PetAvatar species={r.species} fur={r.furHex} size={88} bg={lost ? colors.blushLight : colors.sageLight} radius={22} photo={reportPhotos[r.id]} />
+                <PetAvatar species={r.species} fur={r.furHex} size={88} bg={lost ? colors.blushLight : colors.sageLight} radius={22} photo={reportPhotoOf(r)} />
                 <View className="ml-3 flex-1">
                   <View className="flex-row items-center justify-between">
                     <AppText variant="h3" numberOfLines={1} className="flex-1 pr-2">{title}</AppText>
@@ -85,6 +97,7 @@ export default function LostPetsFeedScreen() {
                   <View className="mt-1 flex-row items-center">
                     <Ionicons name="location" size={13} color={colors.coral} />
                     <AppText variant="caption" className="ml-1 flex-1" numberOfLines={open ? undefined : 1}>{r.lastSeenArea}</AppText>
+                    {r.distance ? <AppText variant="tiny" className="ml-1" style={{ color: colors.grapeDark }}>{r.distance}</AppText> : null}
                   </View>
                   <View className="mt-1 flex-row items-center justify-between">
                     <AppText variant="tiny">{lost ? 'Last seen' : 'Found'} {relativeDay(r.seenDate).toLowerCase()} · {formatShortDate(r.seenDate)}</AppText>
@@ -121,6 +134,9 @@ export default function LostPetsFeedScreen() {
           );
         })
       )}
+
+      <SectionHeader title={vm.filter === 'found' ? 'Tips: you found a pet' : 'Tips to find a lost pet'} />
+      <VideoList vm={tips} />
     </Screen>
   );
 }

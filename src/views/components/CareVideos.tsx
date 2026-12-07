@@ -1,19 +1,22 @@
 import { ActivityIndicator, Image, Pressable, ScrollView, View } from 'react-native';
 import type { Species } from '@/model/entities/types';
-import { useCareVideosViewModel } from '@/viewmodels/videoViewModels';
+import { useCareVideosViewModel, type VideoSearchViewModel } from '@/viewmodels/videoViewModels';
 import { AppText } from '@/views/components/AppText';
 import { notify } from '@/views/components/confirm';
 import { Button, Card } from '@/views/components/ui';
 
 /** Horizontal list of YouTube care videos for a pet (Google API feature). */
 export function CareVideos({ species, breed }: { species: Species; breed?: string }) {
-  const vm = useCareVideosViewModel(species, breed);
+  return <VideoList vm={useCareVideosViewModel(species, breed)} />;
+}
 
+/** Horizontal list of YouTube videos with loading, error and empty states. */
+export function VideoList({ vm }: { vm: VideoSearchViewModel }) {
   if (vm.status === 'loading') {
     return (
       <Card className="items-center py-6">
         <ActivityIndicator />
-        <AppText variant="caption" className="mt-2">Finding care videos…</AppText>
+        <AppText variant="caption" className="mt-2">Finding videos…</AppText>
       </Card>
     );
   }

@@ -4,6 +4,8 @@ import { Pressable, View } from 'react-native';
 import type { ReportType, Species } from '@/model/entities/types';
 import { usePostReportViewModel } from '@/viewmodels/communityViewModels';
 import { AppText } from '@/views/components/AppText';
+import { notify } from '@/views/components/confirm';
+import { PetAvatar } from '@/views/components/PetIllustration';
 import { ChipSelect, ColourPicker, DateField, FormSection, TextField } from '@/views/components/forms';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { ServerError } from '@/views/components/ServerError';
@@ -24,8 +26,10 @@ export default function PostReportScreen() {
   const lost = v.type === 'lost';
 
   const onPost = async () => {
-    const saved = await vm.post();
-    if (saved) router.replace(`/report/${saved.id}`);
+    const res = await vm.post();
+    if (!res) return;
+    if (res.photoError) notify('Report posted', res.photoError);
+    router.replace(`/report/${res.report.id}`);
   };
 
   return (
@@ -57,15 +61,33 @@ export default function PostReportScreen() {
       </View>
 
       <View className={`mt-4 items-center rounded-card py-3 ${lost ? 'bg-blush-light' : 'bg-sage-light'}`}>
-        <View
-          accessibilityLabel="Add photo"
-          className="my-2 h-[120px] w-[120px] items-center justify-center rounded-3xl border-2 border-dashed bg-white/60"
-          style={{ borderColor: lost ? colors.coral : colors.sage }}
-        >
-          <Ionicons name="camera-outline" size={32} color={lost ? colors.coralDark : colors.sageDark} />
-          <AppText variant="label" className="mt-1" style={{ color: lost ? colors.coralDark : colors.sageDark }}>Add photo</AppText>
-        </View>
+        {vm.photoUri ? (
+          <View className="my-2">
+            <PetAvatar species={v.species} fur={v.furHex} size={130} radius={36} photo={{ uri: vm.photoUri }} />
+          </View>
+        ) : (
+          <View
+            accessibilityLabel="No photo yet"
+            className="my-2 h-[120px] w-[120px] items-center justify-center rounded-3xl border-2 border-dashed bg-white/60"
+            style={{ borderColor: lost ? colors.coral : colors.sage }}
+          >
+            <Ionicons name="camera-outline" size={32} color={lost ? colors.coralDark : colors.sageDark} />
+            <AppText variant="label" className="mt-1" style={{ color: lost ? colors.coralDark : colors.sageDark }}>Add photo</AppText>
+          </View>
+        )}
         <AppText variant="h2">{v.petName.trim() || (lost ? 'Your pet' : 'Found pet')}</AppText>
+        <AppText variant="caption" className="mx-6 text-center">A clear photo helps people recognise the pet.</AppText>
+        <View className="mt-3 flex-row flex-wrap justify-center">
+          <Button title="Take photo" icon="camera" compact variant="secondary" className="mx-1" onPress={vm.takePhoto} disabled={vm.busy} />
+          <Button title="Gallery" icon="images" compact variant="secondary" className="mx-1" onPress={vm.choosePhoto} disabled={vm.busy} />
+          {vm.photoUri ? <Button title="Remove" icon="trash-outline" compact variant="ghost" className="mx-1" onPress={vm.removePhoto} disabled={vm.busy} /> : null}
+        </View>
+        {vm.photoMessage ? (
+          <View accessibilityRole="alert" className="mx-4 mt-3 items-center">
+            <AppText variant="caption" className="text-center" style={{ color: colors.coralDark }}>{vm.photoMessage.text}</AppText>
+            {vm.photoMessage.openSettings ? <Button title="Open Settings" compact variant="ghost" onPress={vm.openSettings} /> : null}
+          </View>
+        ) : null}
       </View>
 
       {vm.hasErrors ? (
@@ -88,6 +110,32 @@ export default function PostReportScreen() {
 
         <FormSection title={lost ? 'Last seen' : 'Where you found it'}>
           <TextField label="Place" required value={v.lastSeenArea} onChangeText={(t) => vm.set('lastSeenArea', t)} error={e.lastSeenArea} placeholder="Street, landmark or area" icon="location-outline" />
+          <View className="-mt-1 mb-3">
+            {vm.hasCoords ? (
+              <View className="flex-row items-center rounded-2xl bg-sage-light px-3 py-2.5">
+                <Ionicons name="checkmark-circle" size={18} color={colors.sageDark} />
+                <AppText variant="caption" className="ml-2 flex-1" style={{ color: colors.sageDark }}>
+                  {vm.shareLocation ? 'Your location will be shown on the map (rounded to about 100 m).' : 'Location found. It will not be shared because "Share approximate location" is off in Settings.'}
+                </AppText>
+                <Button title="Remove" compact variant="ghost" onPress={vm.clearLocation} />
+              </View>
+            ) : (
+              <Button
+                title={vm.locating ? 'Finding your location…' : 'Use my current location'}
+                icon="navigate"
+                compact
+                variant="secondary"
+                onPress={vm.useMyLocation}
+                disabled={vm.locating}
+              />
+            )}
+            {vm.locationError ? (
+              <View accessibilityRole="alert" className="mt-2">
+                <AppText variant="caption" style={{ color: colors.coralDark }}>{vm.locationError.text}</AppText>
+                {vm.locationError.openSettings ? <Button title="Open Settings" compact variant="ghost" onPress={vm.openSettings} /> : null}
+              </View>
+            ) : null}
+          </View>
           <DateField label="Date" required value={v.seenDate} onChange={(d) => vm.set('seenDate', d)} error={e.seenDate} max={vm.today} />
         </FormSection>
 
