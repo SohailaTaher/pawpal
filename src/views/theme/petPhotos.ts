@@ -12,3 +12,8 @@ export const reportPhotos: Record<string, ImageSourcePropType> = {
   lf2: require('../../../assets/lost/found-dog.jpg'),
   lf3: require('../../../assets/lost/lost-dog.jpg'),
 };
+
+/** The pet's uploaded photo (Supabase Storage), or a bundled sample photo, or undefined for the illustration. */
+export function photoOf(pet: { id: string; photoUrl?: string }): ImageSourcePropType | undefined {
+  return pet.photoUrl ? { uri: pet.photoUrl } : petPhotos[pet.id];
+}

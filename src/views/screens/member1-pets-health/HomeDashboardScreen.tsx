@@ -9,7 +9,7 @@ import { PawPrint, PetAvatar } from '@/views/components/PetIllustration';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, IconBubble, SectionHeader, StatusPill } from '@/views/components/ui';
 import { accents, appointmentTypeMeta, careCategoryMeta, type Accent, type IconName } from '@/views/theme/meta';
-import { petPhotos } from '@/views/theme/petPhotos';
+import { photoOf } from '@/views/theme/petPhotos';
 import { colors, gradients, shadow } from '@/views/theme/tokens';
 
 const ACTIONS: { icon: IconName; label: string; href: string; accent: Accent }[] = [
@@ -58,7 +58,7 @@ export default function HomeDashboardScreen() {
           {vm.pets.map(({ pet, level }) => (
             <Pressable key={pet.id} onPress={() => go(`/pet/${pet.id}`)} accessibilityRole="button" accessibilityLabel={`${pet.name} profile`} className="mr-3 w-24 items-center rounded-card bg-white p-2.5 active:opacity-80" style={shadow.card}>
               <View>
-                <PetAvatar species={pet.species} fur={pet.furHex} size={64} bg={colors.lavenderLight} radius={20} photo={petPhotos[pet.id]} />
+                <PetAvatar species={pet.species} fur={pet.furHex} size={64} bg={colors.lavenderLight} radius={20} photo={photoOf(pet)} />
                 <View className="absolute -right-1 -top-1 h-4 w-4 rounded-full border-2 border-white" style={{ backgroundColor: level === 'overdue' ? colors.coral : level === 'attention' ? colors.peach : colors.sage }} />
               </View>
               <AppText variant="label" className="mt-1.5" numberOfLines={1}>{pet.name}</AppText>

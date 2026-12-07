@@ -25,7 +25,14 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PawPal uses your photos so you can add a picture of your pet.",
+          "cameraPermission": "PawPal uses the camera so you can take a picture of your pet."
+        }
+      ]
     ],
     "scheme": "pawpal"
   }

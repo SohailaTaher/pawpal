@@ -9,7 +9,7 @@ import { AppText } from '@/views/components/AppText';
 import { go } from '@/views/components/cards';
 import { confirmAction, notify } from '@/views/components/confirm';
 import { PawPrint, PetIllustration } from '@/views/components/PetIllustration';
-import { petPhotos } from '@/views/theme/petPhotos';
+import { photoOf } from '@/views/theme/petPhotos';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, IconBubble, InfoTile, SectionHeader, StatusPill } from '@/views/components/ui';
 import { WeightChart } from '@/views/components/WeightChart';
@@ -51,12 +51,12 @@ export default function PetProfileScreen({ id }: { id: string }) {
         />
       }
     >
-      <LinearGradient colors={gradients.dream} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, height: petPhotos[pet.id] ? 280 : 210, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+      <LinearGradient colors={gradients.dream} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, height: photoOf(pet) ? 280 : 210, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
         <View className="absolute left-5 top-5"><PawPrint size={40} /></View>
         <View className="absolute right-8 top-10"><PawPrint size={26} /></View>
         <View className="absolute bottom-6 left-12"><PawPrint size={22} /></View>
-        {petPhotos[pet.id] ? (
-          <Image source={petPhotos[pet.id]} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel={`Photo of ${pet.name}`} />
+        {photoOf(pet) ? (
+          <Image source={photoOf(pet)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel={`Photo of ${pet.name}`} />
         ) : (
           <PetIllustration species={pet.species} fur={pet.furHex} size={200} />
         )}
