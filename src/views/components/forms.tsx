@@ -7,7 +7,7 @@ import type { IconName } from '../theme/meta';
 import { colors, shadow } from '../theme/tokens';
 import { AppText } from './AppText';
 import { PetAvatar } from './PetIllustration';
-import { petPhotos } from '../theme/petPhotos';
+import { photoOf } from '../theme/petPhotos';
 import { Button, Chip } from './ui';
 
 export function FormSection({ title, children }: { title?: string; children: ReactNode }) {
@@ -200,7 +200,7 @@ export function PetPicker({
               accessibilityLabel={`Select ${p.name}`}
               className={`mr-3 items-center rounded-2xl border-2 p-2 ${selected ? 'border-grape bg-lavender-light' : 'border-transparent'}`}
             >
-              <PetAvatar species={p.species} fur={p.furHex} size={56} bg={selected ? '#fff' : colors.lavenderLight} photo={petPhotos[p.id]} />
+              <PetAvatar species={p.species} fur={p.furHex} size={56} bg={selected ? '#fff' : colors.lavenderLight} photo={photoOf(p)} />
               <AppText variant="label" className="mt-1">
                 {p.name}
               </AppText>

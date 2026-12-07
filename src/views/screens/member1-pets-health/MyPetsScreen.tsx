@@ -5,7 +5,7 @@ import { usePetsViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
 import { go, tintFor } from '@/views/components/cards';
 import { PetAvatar, PetIllustration } from '@/views/components/PetIllustration';
-import { petPhotos } from '@/views/theme/petPhotos';
+import { photoOf } from '@/views/theme/petPhotos';
 import { Screen } from '@/views/components/Screen';
 import { Button, Chip, EmptyState, IconButton, SearchBar, SectionHeader, StatusPill } from '@/views/components/ui';
 import { speciesMeta } from '@/views/theme/meta';
@@ -51,9 +51,9 @@ export default function MyPetsScreen() {
                 {f.next ? `Next: ${f.next.title}${f.next.status === 'overdue' ? ' (overdue)' : ''}` : 'Nothing due this week. Enjoy!'}
               </AppText>
             </View>
-            {petPhotos[f.pet.id] ? (
+            {photoOf(f.pet) ? (
               <View className="absolute bottom-5 right-4" style={{ borderRadius: 30, borderWidth: 3, borderColor: '#fff' }}>
-                <PetAvatar species={f.pet.species} fur={f.pet.furHex} size={104} radius={27} photo={petPhotos[f.pet.id]} />
+                <PetAvatar species={f.pet.species} fur={f.pet.furHex} size={104} radius={27} photo={photoOf(f.pet)} />
               </View>
             ) : (
               <View className="absolute -bottom-1 right-1">
@@ -93,7 +93,7 @@ export default function MyPetsScreen() {
               className="mb-3 flex-row items-center rounded-card bg-white p-3 active:opacity-80"
               style={shadow.card}
             >
-              <PetAvatar species={pet.species} fur={pet.furHex} size={84} bg={tintFor(i)} radius={22} photo={petPhotos[pet.id]} />
+              <PetAvatar species={pet.species} fur={pet.furHex} size={84} bg={tintFor(i)} radius={22} photo={photoOf(pet)} />
               <View className="ml-3.5 flex-1">
                 <View className="flex-row items-center justify-between">
                   <AppText variant="h2">{pet.name}</AppText>

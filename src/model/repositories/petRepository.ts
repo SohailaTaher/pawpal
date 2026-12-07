@@ -3,6 +3,7 @@
  * Reads come from the local cache; writes go to Supabase first and update the cache on success.
  */
 import { toISODate } from '../entities/dates';
+import { photoStoragePath, storagePathFromUrl, type PickedPhoto } from '../entities/photos';
 import type { Pet, WeightEntry } from '../entities/types';
 import type { DataSource } from '../datasource/DataSource';
 import { dataSource } from '../datasource/MemoryDataSource';
@@ -11,6 +12,8 @@ import { supabase } from '../datasource/supabaseClient';
 import { requireUserId } from '../datasource/userDataSync';
 
 export type PetInput = Omit<Pet, 'id' | 'ownerId'> & { id?: string };
+
+const PHOTO_BUCKET = 'pet-photos';
 
 export function createPetRepository(ds: DataSource, db = supabase) {
   async function insertWeight(petId: string, kg: number, date: string): Promise<WeightEntry> {
@@ -57,10 +60,54 @@ export function createPetRepository(ds: DataSource, db = supabase) {
       }
     },
 
+    /** Uploads a photo to Supabase Storage and saves its public URL on the pet. Returns the updated pet. */
+    async uploadPhoto(petId: string, photo: PickedPhoto): Promise<Pet> {
+      const userId = await requireUserId();
+      const pet = ds.snapshot().pets.find((p) => p.id === petId);
+      if (!pet) throw { code: 'PGRST116' };
+
+      // React Native cannot upload a local file URI directly, so read it as bytes first.
+      let body: ArrayBuffer;
+      try {
+        body = await (await fetch(photo.uri)).arrayBuffer();
+      } catch {
+        throw new Error('Could not read the photo from this device.');
+      }
+      const contentType = photo.mimeType ?? 'image/jpeg';
+      const path = photoStoragePath(userId, petId, contentType);
+      const { error: uploadError } = await db.storage.from(PHOTO_BUCKET).upload(path, body, { contentType, upsert: false });
+      if (uploadError) throw uploadError;
+
+      const photoUrl = db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+      const { error } = await db.from('pets').update({ photo_url: photoUrl }).eq('id', petId);
+      if (error) {
+        await db.storage.from(PHOTO_BUCKET).remove([path]); // do not leave an unused file behind
+        throw error;
+      }
+      const updated = { ...pet, photoUrl };
+      ds.upsert('pets', updated);
+      // Best effort: delete the previous photo file.
+      const oldPath = storagePathFromUrl(pet.photoUrl, PHOTO_BUCKET);
+      if (oldPath) db.storage.from(PHOTO_BUCKET).remove([oldPath]).catch(() => undefined);
+      return updated;
+    },
+
+    async removePhoto(petId: string): Promise<void> {
+      const pet = ds.snapshot().pets.find((p) => p.id === petId);
+      if (!pet?.photoUrl) return;
+      const { error } = await db.from('pets').update({ photo_url: null }).eq('id', petId);
+      if (error) throw error;
+      ds.upsert('pets', { ...pet, photoUrl: undefined });
+      const oldPath = storagePathFromUrl(pet.photoUrl, PHOTO_BUCKET);
+      if (oldPath) db.storage.from(PHOTO_BUCKET).remove([oldPath]).catch(() => undefined);
+    },
+
     async remove(id: string): Promise<void> {
       // ON DELETE CASCADE removes the pet's weights, vaccinations, visits, medications, reminders and appointments.
+      const photoPath = storagePathFromUrl(ds.snapshot().pets.find((p) => p.id === id)?.photoUrl, PHOTO_BUCKET);
       const { error } = await db.from('pets').delete().eq('id', id);
       if (error) throw error;
+      if (photoPath) db.storage.from(PHOTO_BUCKET).remove([photoPath]).catch(() => undefined);
       const snap = ds.snapshot();
       const keep = <T extends { petId: string }>(list: T[]) => list.filter((x) => x.petId !== id);
       ds.replace({

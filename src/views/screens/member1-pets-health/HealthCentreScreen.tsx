@@ -9,7 +9,7 @@ import { PetAvatar } from '@/views/components/PetIllustration';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { Button, Card, EmptyState, IconBubble, SectionHeader, StatusPill } from '@/views/components/ui';
 import { accents, appointmentTypeMeta, careCategoryMeta, speciesMeta, type Accent, type IconName } from '@/views/theme/meta';
-import { petPhotos } from '@/views/theme/petPhotos';
+import { photoOf } from '@/views/theme/petPhotos';
 import { colors, gradients, shadow } from '@/views/theme/tokens';
 
 function LinkRow({ icon, accent, title, subtitle, onPress }: { icon: IconName; accent: Accent; title: string; subtitle: string; onPress: () => void }) {
@@ -61,7 +61,7 @@ export default function HealthCentreScreen({ petId }: { petId?: string }) {
               className={`mr-3 items-center rounded-2xl border-2 p-2 ${sel ? 'border-grape bg-white' : 'border-transparent'}`}
             >
               <View>
-                <PetAvatar species={p.species} fur={p.furHex} size={56} bg={colors.lavenderLight} photo={petPhotos[p.id]} />
+                <PetAvatar species={p.species} fur={p.furHex} size={56} bg={colors.lavenderLight} photo={photoOf(p)} />
                 {level !== 'great' ? (
                   <View className="absolute -right-1 -top-1 h-4 w-4 rounded-full border-2 border-white" style={{ backgroundColor: level === 'overdue' ? colors.coral : colors.peach }} />
                 ) : null}

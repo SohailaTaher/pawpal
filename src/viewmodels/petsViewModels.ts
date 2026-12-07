@@ -1,4 +1,8 @@
 import { useMemo, useState } from 'react';
+import { Linking } from 'react-native';
+import { validatePhoto, type PickedPhoto } from '@/model/entities/photos';
+import { friendlyError } from '@/model/entities/errors';
+import { imagePicker, PhotoPickError, type PhotoSource } from '@/model/services/imagePicker';
 import { isValidISODate, parseLocal, toISODate } from '@/model/entities/dates';
 import { formatWeight, latestVaccinations, medicationStatus, petAge, toKg, vaccineStatus, wellnessLevel } from '@/model/entities/rules';
 import type { Pet, Sex, Species } from '@/model/entities/types';
@@ -171,8 +175,28 @@ export function usePetFormViewModel(id?: string) {
 
   const server = useServerAction();
 
-  /** Validates, then saves to Supabase. Returns the saved pet, or undefined if invalid or the server failed. */
-  const save = async (): Promise<Pet | undefined> => {
+  // Photo chosen in this form: a new picked photo, 'remove', or undefined (keep the current one).
+  const [photo, setPhoto] = useState<PickedPhoto | 'remove' | undefined>();
+  const [photoMessage, setPhotoMessage] = useState<{ text: string; openSettings: boolean }>();
+  const currentPhotoUrl = existing?.photoUrl;
+  const previewUri = photo === 'remove' ? undefined : (photo?.uri ?? currentPhotoUrl);
+
+  const pickPhoto = async (source: PhotoSource) => {
+    setPhotoMessage(undefined);
+    try {
+      const picked = await imagePicker.pick(source);
+      if (!picked) return; // cancelled
+      const problem = validatePhoto(picked);
+      if (problem) setPhotoMessage({ text: problem, openSettings: false });
+      else setPhoto(picked);
+    } catch (e) {
+      if (e instanceof PhotoPickError) setPhotoMessage({ text: e.message, openSettings: e.needsSettings });
+      else setPhotoMessage({ text: 'Could not get a photo. Please try again.', openSettings: false });
+    }
+  };
+
+  /** Validates, saves the pet, then uploads the photo. Returns undefined if invalid or the save failed. */
+  const save = async (): Promise<{ pet: Pet; photoError?: string } | undefined> => {
     let input: PetInput | undefined;
     form.submit((v) => {
       input = {
@@ -198,8 +222,33 @@ export function usePetFormViewModel(id?: string) {
     });
     if (!input) return undefined;
     const pet = input;
-    return server.run(() => petRepository.save(pet));
+    const saved = await server.run(() => petRepository.save(pet));
+    if (!saved) return undefined;
+
+    // The pet is saved; a failed photo upload is reported but does not undo the save.
+    try {
+      if (photo === 'remove') await petRepository.removePhoto(saved.id);
+      else if (photo) return { pet: await petRepository.uploadPhoto(saved.id, photo) };
+      return { pet: saved };
+    } catch (e) {
+      return { pet: saved, photoError: friendlyError(e, 'The photo could not be uploaded. You can try again from Edit pet.') };
+    }
   };
 
-  return { ...form, isEdit: !!existing, unit, today, save, busy: server.busy, serverError: server.serverError };
+  return {
+    ...form,
+    isEdit: !!existing,
+    unit,
+    today,
+    save,
+    busy: server.busy,
+    serverError: server.serverError,
+    previewUri,
+    hasPhoto: !!previewUri,
+    photoMessage,
+    takePhoto: () => pickPhoto('camera'),
+    choosePhoto: () => pickPhoto('library'),
+    removePhoto: () => setPhoto(currentPhotoUrl ? 'remove' : undefined),
+    openSettings: () => Linking.openSettings(),
+  };
 }

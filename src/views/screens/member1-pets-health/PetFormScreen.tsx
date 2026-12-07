@@ -5,9 +5,9 @@ import { toISODate } from '@/model/entities/dates';
 import type { Species } from '@/model/entities/types';
 import { usePetFormViewModel } from '@/viewmodels/petsViewModels';
 import { AppText } from '@/views/components/AppText';
+import { notify } from '@/views/components/confirm';
 import { ChipSelect, ColourPicker, DateField, FormSection, SwitchRow, TextField } from '@/views/components/forms';
 import { PetAvatar } from '@/views/components/PetIllustration';
-import { petPhotos } from '@/views/theme/petPhotos';
 import { Screen, ScreenHeader } from '@/views/components/Screen';
 import { ServerError } from '@/views/components/ServerError';
 import { Button } from '@/views/components/ui';
@@ -22,8 +22,10 @@ export default function PetFormScreen({ id }: { id?: string }) {
   const e = vm.errors;
 
   const onSave = async () => {
-    const pet = await vm.save();
-    if (!pet) return;
+    const res = await vm.save();
+    if (!res) return;
+    const { pet } = res;
+    if (res.photoError) notify(`${pet.name} was saved`, res.photoError);
     if (vm.isEdit) router.back();
     else router.replace(`/pet/${pet.id}`);
   };
@@ -39,13 +41,13 @@ export default function PetFormScreen({ id }: { id?: string }) {
       }
     >
       <View className="mb-4 items-center rounded-card bg-lavender-light py-3">
-        {id && petPhotos[id] ? (
+        {vm.previewUri ? (
           <View className="mb-2">
-            <PetAvatar species={v.species} fur={v.furHex} size={130} radius={36} photo={petPhotos[id]} />
+            <PetAvatar species={v.species} fur={v.furHex} size={130} radius={36} photo={{ uri: vm.previewUri }} />
           </View>
         ) : (
           <View
-            accessibilityLabel="Add photo"
+            accessibilityLabel="No photo yet"
             className="my-2 h-[120px] w-[120px] items-center justify-center rounded-3xl border-2 border-dashed bg-white/60"
             style={{ borderColor: colors.grape }}
           >
@@ -54,6 +56,17 @@ export default function PetFormScreen({ id }: { id?: string }) {
           </View>
         )}
         <AppText variant="h2">{v.name || 'Your pet'}</AppText>
+        <View className="mt-3 flex-row flex-wrap justify-center">
+          <Button title="Take photo" icon="camera" compact variant="secondary" className="mx-1" onPress={vm.takePhoto} disabled={vm.busy} />
+          <Button title="Gallery" icon="images" compact variant="secondary" className="mx-1" onPress={vm.choosePhoto} disabled={vm.busy} />
+          {vm.hasPhoto ? <Button title="Remove" icon="trash-outline" compact variant="ghost" className="mx-1" onPress={vm.removePhoto} disabled={vm.busy} /> : null}
+        </View>
+        {vm.photoMessage ? (
+          <View accessibilityRole="alert" className="mx-4 mt-3 items-center">
+            <AppText variant="caption" className="text-center" style={{ color: colors.coralDark }}>{vm.photoMessage.text}</AppText>
+            {vm.photoMessage.openSettings ? <Button title="Open Settings" compact variant="ghost" onPress={vm.openSettings} /> : null}
+          </View>
+        ) : null}
       </View>
       {vm.hasErrors ? (
         <View className="mt-3 rounded-2xl bg-blush-light p-3">

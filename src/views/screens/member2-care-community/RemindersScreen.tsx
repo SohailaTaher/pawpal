@@ -8,7 +8,7 @@ import { AppText } from '@/views/components/AppText';
 import { notify } from '@/views/components/confirm';
 import { go } from '@/views/components/cards';
 import { PetAvatar } from '@/views/components/PetIllustration';
-import { petPhotos } from '@/views/theme/petPhotos';
+import { photoOf } from '@/views/theme/petPhotos';
 import { Screen, TabTitle } from '@/views/components/Screen';
 import { Button, EmptyState, IconBubble } from '@/views/components/ui';
 import { careCategoryMeta, recurrenceLabel } from '@/views/theme/meta';
@@ -70,7 +70,7 @@ export default function RemindersScreen({ initialTab }: { initialTab?: CareTab }
           const sel = vm.petFilter === p.id;
           return (
             <Pressable key={p.id} onPress={() => vm.setPetFilter(p.id)} accessibilityLabel={`Show ${p.name}`} className={`mr-2 h-10 flex-row items-center rounded-pill pl-1 pr-3.5 ${sel ? 'bg-grape' : 'border border-mist bg-white'}`}>
-              <PetAvatar species={p.species} fur={p.furHex} size={30} radius={15} bg={sel ? '#fff' : colors.lavenderLight} photo={petPhotos[p.id]} />
+              <PetAvatar species={p.species} fur={p.furHex} size={30} radius={15} bg={sel ? '#fff' : colors.lavenderLight} photo={photoOf(p)} />
               <AppText variant="label" className="ml-1.5" style={{ color: sel ? '#fff' : colors.cocoa }}>{p.name}</AppText>
             </Pressable>
           );
