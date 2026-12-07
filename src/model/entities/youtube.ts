@@ -18,6 +18,15 @@ export function buildCareQuery(species: Species, breed?: string | null): string 
   return `${generic ? '' : `${b} `}${species} care tips`.toLowerCase();
 }
 
+/**
+ * Search text for the Lost & Found tips. Practical words (flyers, shelters, microchip) were chosen
+ * after testing: plain "how to find a lost pet" also returned "visualise your pet home" videos.
+ */
+export function buildLostPetQuery(type: 'lost' | 'found', species?: Species): string {
+  const animal = species ?? 'pet';
+  return type === 'found' ? `found a stray ${animal} what to do microchip vet` : `lost ${animal} search steps flyers shelters microchip`;
+}
+
 /** The API returns titles with HTML entities (&amp;, &#39; ...). */
 export function decodeEntities(text: string): string {
   return text

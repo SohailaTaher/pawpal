@@ -17,3 +17,8 @@ export const reportPhotos: Record<string, ImageSourcePropType> = {
 export function photoOf(pet: { id: string; photoUrl?: string }): ImageSourcePropType | undefined {
   return pet.photoUrl ? { uri: pet.photoUrl } : petPhotos[pet.id];
 }
+
+/** A lost & found report's uploaded photo, or a bundled sample photo. */
+export function reportPhotoOf(r: { id: string; photoUrl?: string }): ImageSourcePropType | undefined {
+  return r.photoUrl ? { uri: r.photoUrl } : reportPhotos[r.id];
+}

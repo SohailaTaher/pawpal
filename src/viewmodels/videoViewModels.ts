@@ -1,16 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking } from 'react-native';
-import type { Species } from '@/model/entities/types';
-import { buildCareQuery, type Video } from '@/model/entities/youtube';
+import type { ReportType, Species } from '@/model/entities/types';
+import { buildCareQuery, buildLostPetQuery, type Video } from '@/model/entities/youtube';
 import { VideoError, youtubeRepository } from '@/model/repositories/youtubeRepository';
 
 type Result = { key: string; videos: Video[]; error?: string };
 
-/** Loads YouTube care videos for a pet's species and breed. */
-export function useCareVideosViewModel(species: Species | undefined, breed: string | undefined) {
+/** Loads YouTube care videos for a pet's species and breed (Pet Profile). */
+export const useCareVideosViewModel = (species: Species | undefined, breed: string | undefined) =>
+  useVideoSearchViewModel(species ? buildCareQuery(species, breed) : '');
+
+/** Loads tips for finding a lost pet, or for helping a found one (Lost & Found). */
+export const useLostPetTipsViewModel = (type: ReportType, species?: Species) => useVideoSearchViewModel(buildLostPetQuery(type, species));
+
+export type VideoSearchViewModel = ReturnType<typeof useVideoSearchViewModel>;
+
+/** Searches YouTube for a query, with loading, error and retry states. */
+export function useVideoSearchViewModel(query: string) {
   const [result, setResult] = useState<Result | undefined>();
   const [attempt, setAttempt] = useState(0);
-  const query = species ? buildCareQuery(species, breed) : '';
   const key = `${query}#${attempt}`;
 
   useEffect(() => {

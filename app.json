@@ -32,6 +32,12 @@
           "photosPermission": "PawPal uses your photos so you can add a picture of your pet.",
           "cameraPermission": "PawPal uses the camera so you can take a picture of your pet."
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "PawPal uses your location to fill in where a lost or found pet was seen and to show reports near you."
+        }
       ]
     ],
     "scheme": "pawpal"
